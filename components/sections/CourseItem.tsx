@@ -51,7 +51,7 @@ export default function CourseItem({ course }: { course: Course }) {
           </div>
           <Link href={`/courses/${course.slug}`}>
             <h4
-              className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-black leading-[0.95] text-black mt-6 md:mt-10 hover:text-black/70 transition-colors"
+              className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-black leading-[1.15] text-black mt-6 md:mt-10 hover:text-black/70 transition-colors"
               style={{ fontFamily: "var(--font-doran)" }}
             >
               {course.title_fa}
