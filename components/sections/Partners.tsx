@@ -13,6 +13,7 @@ export default function Partners({ partners }: { partners: Partner[] }) {
 
   return (
     <section
+      data-speed-section="partners"
       className="bg-[#fafafa] text-black relative overflow-hidden border-b-2 border-black"
       dir="rtl"
     >

@@ -19,6 +19,7 @@ export default function CoachingSection({
 
   return (
     <section
+      data-speed-section="coaching"
       className="border-b-2 border-black bg-[#0f0f0f] text-white relative overflow-hidden py-20 md:py-32"
       dir="rtl"
     >

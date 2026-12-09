@@ -16,6 +16,7 @@ export default function EventsGallery({
 
   return (
     <section
+      data-speed-section="events"
       className="relative border-y-2 border-black bg-white overflow-hidden"
       dir="rtl"
     >

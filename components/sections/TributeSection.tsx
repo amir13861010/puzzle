@@ -15,6 +15,7 @@ export default function TributeSection({
 
   return (
     <section
+      data-speed-section="tribute"
       className="bg-[#f5f5f5] text-black relative overflow-hidden border-b-2 border-black py-20 md:py-28"
       dir="rtl"
     >

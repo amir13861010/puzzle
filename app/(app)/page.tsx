@@ -75,6 +75,7 @@ export default async function Home() {
             return (
               <section
                 key={item.id}
+                data-speed-section="course"
                 className="bg-white text-black relative overflow-hidden"
                 dir="rtl"
               >
@@ -97,6 +98,7 @@ export default async function Home() {
             return (
               <section
                 key={item.id}
+                data-speed-section="product"
                 className="bg-white text-black relative overflow-hidden"
                 dir="rtl"
               >

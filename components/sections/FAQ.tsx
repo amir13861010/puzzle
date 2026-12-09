@@ -40,6 +40,7 @@ export default function FAQ() {
 
   return (
     <section
+      data-speed-section="faq"
       className="bg-[#f5f5f5] text-black relative overflow-hidden border-b-2 border-black py-16 md:py-24"
       dir="rtl"
     >

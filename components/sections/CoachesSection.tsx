@@ -43,6 +43,7 @@ export default function CoachesSection({ coaches }: { coaches: Coach[] }) {
 
   return (
     <section
+      data-speed-section="coaches"
       className="bg-[#0f0f0f] text-white relative overflow-hidden border-b-2 border-black py-16 md:py-24"
       dir="rtl"
       onMouseEnter={() => setIsPaused(true)}

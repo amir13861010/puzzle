@@ -2,7 +2,7 @@ import { ChevronDown, ArrowUpRight, Asterisk } from "lucide-react";
 
 export default function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden py-24 bg-black">
+    <section data-speed-section="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden py-24 bg-black">
       <video
         autoPlay
         loop

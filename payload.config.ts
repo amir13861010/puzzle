@@ -75,13 +75,28 @@ export default buildConfig({
   },
   components: {
     beforeDashboard: ["./components/admin/BeforeDashboard#default"],
-    beforeNavLinks: ["./components/admin/MonitoringNavLink#default"],
+    beforeNavLinks: [
+      "./components/admin/MonitoringNavLink#default",
+      "./components/admin/ToolsNavLink#default",
+    ],
     views: {
       monitoring: {
         Component: "./components/admin/MonitoringView#default",
         path: "/monitoring",
         exact: true,
         meta: { title: "مانیتورینگ" },
+      },
+      tools: {
+        Component: "./components/admin/tools/ToolsView#default",
+        path: "/tools",
+        exact: true,
+        meta: { title: "ابزارها" },
+      },
+      speedTest: {
+        Component: "./components/admin/tools/SpeedTestView#default",
+        path: "/tools/speed-test",
+        exact: true,
+        meta: { title: "تست سرعت" },
       },
     },
     graphics: {

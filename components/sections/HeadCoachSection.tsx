@@ -17,6 +17,7 @@ export default function HeadCoachSection({
 
   return (
     <section
+      data-speed-section="head_coach"
       className="bg-[#0f0f0f] text-white relative overflow-hidden border-b-2 border-black py-16 md:py-24"
       dir="rtl"
     >
