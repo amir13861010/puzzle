@@ -14,4 +14,11 @@ export const tools: ToolModule[] = [
     href: "/admin/tools/speed-test",
     enabled: true,
   },
+  {
+    slug: "media",
+    title: "مدیریت تصاویر و فایل‌ها",
+    description: "حجم تصویرها را بدون افت کیفیت کم می‌کند، نتیجهٔ هر فایل را نگه می‌دارد و دفعهٔ بعد همان فایل‌ها را دوباره پردازش نمی‌کند.",
+    href: "/admin/tools/media",
+    enabled: true,
+  },
 ];

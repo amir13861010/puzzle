@@ -7,6 +7,7 @@ import { fileURLToPath } from "url";
 import sharp from "sharp";
 import { up as ensurePostGallery } from "./migrations/20261209_142200_add_post_gallery";
 import { ensureMonitoringTable } from "./lib/monitoring/schema";
+import { ensureMediaOptimizationTable } from "./lib/tools/media-optimizer/schema";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
@@ -98,6 +99,12 @@ export default buildConfig({
         exact: true,
         meta: { title: "تست سرعت" },
       },
+      mediaTool: {
+        Component: "./components/admin/tools/MediaToolView#default",
+        path: "/tools/media",
+        exact: true,
+        meta: { title: "مدیریت تصاویر" },
+      },
     },
     graphics: {
       Logo: "./components/admin/Logo#default",
@@ -176,6 +183,7 @@ plugins: [
     if (!db) return;
     await ensurePostGallery({ db, payload, req: {} as never });
     await ensureMonitoringTable(payload);
+    await ensureMediaOptimizationTable(payload);
   },
   sharp,
 });

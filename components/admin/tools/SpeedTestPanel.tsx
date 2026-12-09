@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { formatBytes } from "@/lib/tools/speed-test/analyze";
 import type { SpeedLevel, SpeedProgress, SpeedReport } from "@/lib/tools/speed-test/types";
+import { openPdf } from "./openPdf";
 
 type Row = { path: string; title: string; state: "start" | "done"; ms?: number; level?: SpeedLevel };
 
@@ -67,6 +68,32 @@ export default function SpeedTestPanel() {
     }
   }
 
+  function exportPdf() {
+    if (!report) return;
+    const opened = openPdf(
+      "گزارش تست سرعت",
+      [
+        `نمره کلی: ${report.score.toLocaleString("fa-IR")} (${report.label})`,
+        `سرعت میانگین: ${report.averageMs.toLocaleString("fa-IR")} میلی‌ثانیه`,
+        `حجم میانگین: ${formatBytes(report.averageBytes)}`,
+        ...report.findings,
+      ],
+      [
+        {
+          heading: "صفحه‌ها",
+          columns: ["صفحه", "مسیر", "وضعیت", "زمان", "حجم", "دلیل"],
+          rows: report.pages.map((page) => [page.title, page.path, levelLabel(page.level), `${page.ms.toLocaleString("fa-IR")} ms`, formatBytes(page.totalBytes), page.reason]),
+        },
+        {
+          heading: "سکشن‌ها",
+          columns: ["سکشن", "حجم", "توضیح"],
+          rows: report.sections.map((section) => [section.label, formatBytes(section.assetBytes + section.htmlBytes), section.note]),
+        },
+      ],
+    );
+    if (!opened) setError("مرورگر پنجرهٔ خروجی را بست. اجازهٔ پاپ‌آپ را برای همین سایت باز کن و دوباره خروجی PDF را بزن.");
+  }
+
   return (
     <div className="tools" dir="rtl">
       <header className="tools-head">
@@ -78,9 +105,14 @@ export default function SpeedTestPanel() {
       </header>
       <section className="tools-panel">
         <p>این ابزار یک بار صفحه‌های اصلی، یک دوره، یک محصول و دو مقاله را از همین سایت باز می‌کند. زمان پاسخ، حجم، کش و سکشن‌های صفحه اول را جدا می‌کند.</p>
-        <button className="btn btn--style-primary" type="button" onClick={start} disabled={running}>
-          {running ? "در حال آنالیز..." : "شروع تست"}
-        </button>
+        <div className="tools-actions">
+          <button className="tools-action" type="button" onClick={start} disabled={running}>
+            {running ? "در حال آنالیز..." : "شروع تست"}
+          </button>
+          <button className="tools-action tools-action--ghost" type="button" onClick={exportPdf} disabled={!report}>
+            خروجی PDF
+          </button>
+        </div>
       </section>
       {error && <p className="tools-error">{error}</p>}
       {rows.length > 0 && (
