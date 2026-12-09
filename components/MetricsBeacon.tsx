@@ -2,8 +2,16 @@
 
 import { useEffect } from "react";
 
+function context() {
+  const width = window.innerWidth;
+  const device = width < 768 ? "mobile" : width < 1100 ? "tablet" : "desktop";
+  const connection = navigator as Navigator & { connection?: { effectiveType?: string } };
+  const network = connection.connection?.effectiveType || "unknown";
+  return { device, network };
+}
+
 function send(metric: string, value: number) {
-  const body = JSON.stringify({ metric, value, path: window.location.pathname });
+  const body = JSON.stringify({ metric, value, path: window.location.pathname, ...context() });
   if (navigator.sendBeacon) {
     navigator.sendBeacon("/api/metrics", new Blob([body], { type: "application/json" }));
     return;

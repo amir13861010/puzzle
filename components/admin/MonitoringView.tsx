@@ -16,14 +16,29 @@ function vitalTone(avg: number | null, good: number, poor: number) {
   return "monitor-warn";
 }
 
-function formatMs(value: number | null, unit = "ms") {
+function formatValue(value: number | null, unit = "ms") {
   if (value == null) return "—";
-  if (unit === "") return value.toLocaleString("fa-IR");
+  if (unit === "") return value.toLocaleString("fa-IR", { maximumFractionDigits: 3 });
   return `${Math.round(value).toLocaleString("fa-IR")} ms`;
+}
+
+function vitalStatus(avg: number | null, good: number, poor: number) {
+  if (avg == null) return "بدون نمونه";
+  if (avg <= good) return "خوب";
+  if (avg >= poor) return "ضعیف";
+  return "قابل بهبود";
+}
+
+function meterWidth(avg: number | null, poor: number) {
+  if (avg == null || poor <= 0) return 0;
+  return Math.max(6, Math.min(100, Math.round((avg / (poor * 1.25)) * 100)));
 }
 
 function Screen({ report }: { report: MonitoringReport }) {
   const maxHour = Math.max(1, ...report.load.hours.map((hour) => hour.count));
+  const visitDelta = report.speed.previousRequests
+    ? Math.round(((report.speed.requests - report.speed.previousRequests) / report.speed.previousRequests) * 100)
+    : null;
   return (
     <div className="monitor" dir="rtl">
       <header className="monitor-head">
@@ -42,25 +57,83 @@ function Screen({ report }: { report: MonitoringReport }) {
         <article>
           <span>بازدید ثبت‌شده</span>
           <strong>{report.speed.requests.toLocaleString("fa-IR")}</strong>
+          <small>{visitDelta == null ? "مقایسه با دیروز هنوز نیست" : `${visitDelta.toLocaleString("fa-IR")}% نسبت به ۲۴ ساعت قبل`}</small>
         </article>
         <article>
           <span>میانگین ساخت سرور</span>
-          <strong>{formatMs(report.speed.serverAvg)}</strong>
+          <strong>{formatValue(report.speed.serverAvg)}</strong>
+          <small>صدک ۹۵ {formatValue(report.speed.serverP95)}</small>
         </article>
         <article>
           <span>کوئری دیتابیس</span>
           <strong>{report.database.count.toLocaleString("fa-IR")}</strong>
+          <small>{report.database.slowShare == null ? "نمونه کندی نیست" : `${report.database.slowShare.toLocaleString("fa-IR")}% کندتر از ۱۰۰ms`}</small>
         </article>
       </section>
 
       {report.error && <p className="monitor-note">{report.error}</p>}
 
+      <section className="monitor-panel">
+        <h2>سرعت تجربه کاربر</h2>
+        <p className="monitor-note">عدد اصلی میانگین است و صدک ۷۵ نشان می‌دهد تجربه کندترِ یک‌چهارم بازدیدها چقدر طول کشیده. رنگ از آستانه خوب و ضعیف گوگل می‌آید.</p>
+        <ul className="monitor-vitals">
+          {report.speed.vitals.map((vital) => (
+            <li key={vital.metric} className={vitalTone(vital.p75 ?? vital.avg, vital.good, vital.poor)}>
+              <div className="monitor-vital__top">
+                <span className="monitor-vital__name">{vital.label}</span>
+                <em className="monitor-vital__status">{vitalStatus(vital.p75 ?? vital.avg, vital.good, vital.poor)}</em>
+              </div>
+              <b>{formatValue(vital.p75 ?? vital.avg, vital.unit)}</b>
+              <small>{vital.hint}</small>
+              <small>
+                میانگین {formatValue(vital.avg, vital.unit)} · {vital.count.toLocaleString("fa-IR")} نمونه · {vital.goodCount.toLocaleString("fa-IR")} خوب
+              </small>
+              <div className="monitor-meter" aria-hidden="true">
+                <i style={{ width: `${meterWidth(vital.p75 ?? vital.avg, vital.poor)}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="monitor-grid">
+        <article>
+          <h2>فرصت‌های بهبود</h2>
+          {report.content.actions.length === 0 ? (
+            <p className="monitor-note">مورد فوری برای محتوا پیدا نشد.</p>
+          ) : (
+            <ul className="monitor-actions">
+              {report.content.actions.map((action) => (
+                <li key={action.title}>
+                  <a href={action.href}>
+                    <strong>{action.title}</strong>
+                    <span>{action.detail}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+
+        <article>
+          <h2>سلامت محتوا</h2>
+          <div className="monitor-counts">
+            <span>{report.content.publishedWeek.toLocaleString("fa-IR")} مقاله در ۷ روز</span>
+            <span>{report.content.stalePosts.toLocaleString("fa-IR")} مقاله کهنه</span>
+            <span>{report.content.mediaTotal.toLocaleString("fa-IR")} فایل رسانه</span>
+            <span>{report.content.approvedComments.toLocaleString("fa-IR")} نظر تاییدشده</span>
+            <span>{report.seo.counts.drafts.toLocaleString("fa-IR")} پیش‌نویس</span>
+            <span>میانگین حجم {report.content.avgMediaKb == null ? "—" : `${report.content.avgMediaKb.toLocaleString("fa-IR")} KB`}</span>
+          </div>
+          <p className="monitor-note">
+            آخرین انتشار: {report.content.lastPublished ? new Date(report.content.lastPublished).toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran" }) : "ثبت نشده"}
+          </p>
+        </article>
+
         <article>
           <h2>سئو</h2>
           <div className="monitor-counts">
             <span>{report.seo.counts.publishedPosts.toLocaleString("fa-IR")} مقاله منتشرشده</span>
-            <span>{report.seo.counts.drafts.toLocaleString("fa-IR")} پیش‌نویس</span>
             <span>{report.seo.counts.products.toLocaleString("fa-IR")} محصول</span>
             <span>{report.seo.counts.courses.toLocaleString("fa-IR")} دوره</span>
             <span>{report.seo.counts.pendingComments.toLocaleString("fa-IR")} نظر منتظر</span>
@@ -75,26 +148,30 @@ function Screen({ report }: { report: MonitoringReport }) {
         </article>
 
         <article>
-          <h2>سرعت تجربه کاربر</h2>
-          <p className="monitor-note">این عددها از مرورگر بازدیدکننده‌ها می‌آید، نه از یک تست ساختگی.</p>
-          <ul className="monitor-vitals">
-            {report.speed.vitals.map((vital) => (
-              <li key={vital.metric} className={vitalTone(vital.avg, vital.good, vital.poor)}>
-                <b>{vital.label}</b>
-                <span>{vital.avg == null ? "هنوز نمونه‌ای نیست" : formatMs(vital.avg, vital.unit)}</span>
-                <small>{vital.count.toLocaleString("fa-IR")} نمونه</small>
-              </li>
-            ))}
-          </ul>
-          <h3>کندترین مسیرهای سرور</h3>
-          {report.speed.slowest.length === 0 ? (
-            <p className="monitor-note">بعد از اولین بازدیدهای زنده، زمان ساخت صفحه‌ها اینجا دیده می‌شود.</p>
-          ) : (
+          <h2>مخاطب و مسیرها</h2>
+          <h3>دستگاه</h3>
+          {report.speed.devices.length === 0 ? <p className="monitor-note">بعد از بازدیدهای جدید، سهم موبایل و دسکتاپ اینجا جدا می‌شود.</p> : (
             <ul className="monitor-list">
-              {report.speed.slowest.map((item) => (
+              {report.speed.devices.map((item) => (
+                <li key={item.label}><span>{item.label}</span><b>{item.count.toLocaleString("fa-IR")}</b></li>
+              ))}
+            </ul>
+          )}
+          <h3>کیفیت شبکه</h3>
+          {report.speed.networks.length === 0 ? <p className="monitor-note">نوع اتصال مرورگر همراه نمونه سرعت ذخیره می‌شود.</p> : (
+            <ul className="monitor-list">
+              {report.speed.networks.map((item) => (
+                <li key={item.label}><span>{item.label}</span><b>{item.count.toLocaleString("fa-IR")}</b></li>
+              ))}
+            </ul>
+          )}
+          <h3>کندترین LCP صفحه‌ها</h3>
+          {report.speed.pathVitals.length === 0 ? <p className="monitor-note">صدک LCP هر مسیر بعد از جمع شدن نمونه دیده می‌شود.</p> : (
+            <ul className="monitor-list">
+              {report.speed.pathVitals.map((item) => (
                 <li key={item.path}>
                   <code>{item.path}</code>
-                  <span>{formatMs(item.avg)} · {item.count.toLocaleString("fa-IR")} بار</span>
+                  <span>{formatValue(item.p75)} · {item.count.toLocaleString("fa-IR")}</span>
                 </li>
               ))}
             </ul>
@@ -104,9 +181,11 @@ function Screen({ report }: { report: MonitoringReport }) {
         <article>
           <h2>دیتابیس</h2>
           <div className="monitor-counts">
-            <span>میانگین {formatMs(report.database.avg)}</span>
-            <span>صدک ۹۵ {formatMs(report.database.p95)}</span>
-            <span>مجموع {formatMs(report.database.total)}</span>
+            <span>میانگین {formatValue(report.database.avg)}</span>
+            <span>صدک ۹۵ {formatValue(report.database.p95)}</span>
+            <span>سریع {report.database.bands.fast.toLocaleString("fa-IR")}</span>
+            <span>متوسط {report.database.bands.medium.toLocaleString("fa-IR")}</span>
+            <span>کند {report.database.bands.slow.toLocaleString("fa-IR")}</span>
           </div>
           <h3>کندترین کوئری‌ها</h3>
           {report.database.slowest.length === 0 ? (
@@ -116,7 +195,7 @@ function Screen({ report }: { report: MonitoringReport }) {
               {report.database.slowest.map((duration, index) => (
                 <li key={`${duration}-${index}`}>
                   <span>کوئری {index + 1}</span>
-                  <b>{formatMs(duration)}</b>
+                  <b>{formatValue(duration)}</b>
                 </li>
               ))}
             </ul>
@@ -133,6 +212,19 @@ function Screen({ report }: { report: MonitoringReport }) {
               </div>
             ))}
           </div>
+          <h3>کندترین مسیرهای سرور</h3>
+          {report.speed.slowest.length === 0 ? (
+            <p className="monitor-note">بعد از اولین بازدیدهای زنده، زمان ساخت صفحه‌ها اینجا دیده می‌شود.</p>
+          ) : (
+            <ul className="monitor-list">
+              {report.speed.slowest.map((item) => (
+                <li key={item.path}>
+                  <code>{item.path}</code>
+                  <span>{formatValue(item.avg)} · {item.count.toLocaleString("fa-IR")} بار</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <h3>مسیرهای پرتکرار</h3>
           <ul className="monitor-list">
             {report.load.topPaths.length === 0 && <li>هنوز بازدیدی ثبت نشده.</li>}
@@ -156,8 +248,9 @@ export default async function MonitoringView({ initPageResult, params, searchPar
       generatedAt: new Date().toISOString(),
       error: message,
       seo: { score: 0, issues: [{ level: "bad" as const, message }], counts: { publishedPosts: 0, drafts: 0, products: 0, courses: 0, pendingComments: 0 } },
-      speed: { requests: 0, serverAvg: null, serverP95: null, slowest: [], vitals: [] },
-      database: { count: 0, avg: null, p95: null, total: 0, slowest: [] },
+      content: { mediaTotal: 0, missingAlt: 0, heavyMedia: 0, avgMediaKb: null, approvedComments: 0, publishedWeek: 0, stalePosts: 0, lastPublished: null, gaps: { postsNoCover: 0, postsNoExcerpt: 0, productsNoImage: 0, coursesNoImage: 0, productsThin: 0 }, actions: [] },
+      speed: { requests: 0, previousRequests: 0, serverAvg: null, serverP95: null, slowest: [], vitals: [], pathVitals: [], devices: [], networks: [] },
+      database: { count: 0, avg: null, p95: null, total: 0, slowShare: null, bands: { fast: 0, medium: 0, slow: 0 }, slowest: [] },
       load: { hours: [], topPaths: [] },
     };
   });

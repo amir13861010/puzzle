@@ -19,11 +19,13 @@ export async function ensureMonitoringTable(payload: Payload) {
         duration_ms integer,
         metric varchar(16),
         value double precision,
+        detail varchar(48),
         created_at timestamptz NOT NULL DEFAULT now()
       );
       CREATE INDEX IF NOT EXISTS monitoring_samples_created_idx ON monitoring_samples (created_at DESC);
       CREATE INDEX IF NOT EXISTS monitoring_samples_kind_idx ON monitoring_samples (kind, created_at DESC);
     `)
+    .then(() => db.execute(sql`ALTER TABLE monitoring_samples ADD COLUMN IF NOT EXISTS detail varchar(48)`))
     .then(() => undefined)
     .catch((error: unknown) => {
       tableReady = null;

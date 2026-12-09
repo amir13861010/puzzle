@@ -13,6 +13,7 @@ export type Sample = {
   durationMs?: number | null;
   metric?: string | null;
   value?: number | null;
+  detail?: string | null;
 };
 
 const queue: Sample[] = [];
@@ -103,10 +104,10 @@ async function flushNow() {
     await ensureMonitoringTable(payload);
     const values = batch.map(
       (row) =>
-        sql`(${row.kind}, ${row.path ?? null}, ${row.durationMs ?? null}, ${row.metric ?? null}, ${row.value ?? null})`,
+        sql`(${row.kind}, ${row.path ?? null}, ${row.durationMs ?? null}, ${row.metric ?? null}, ${row.value ?? null}, ${row.detail ?? null})`,
     );
     await db.execute(
-      sql`INSERT INTO monitoring_samples (kind, path, duration_ms, metric, value) VALUES ${sql.join(values, sql`, `)}`,
+      sql`INSERT INTO monitoring_samples (kind, path, duration_ms, metric, value, detail) VALUES ${sql.join(values, sql`, `)}`,
     );
     if (Math.random() < 0.08) {
       await db.execute(sql`DELETE FROM monitoring_samples WHERE created_at < now() - interval '7 days'`);

@@ -10,7 +10,7 @@ const LIMITS: Record<string, number> = {
 };
 
 export async function POST(request: Request) {
-  let body: { metric?: unknown; value?: unknown; path?: unknown };
+  let body: { metric?: unknown; value?: unknown; path?: unknown; device?: unknown; network?: unknown };
   try {
     body = JSON.parse(await request.text());
   } catch {
@@ -25,6 +25,9 @@ export async function POST(request: Request) {
   }
 
   const path = (typeof body.path === "string" ? body.path : "/").slice(0, 300);
-  noteSample({ kind: "vital", metric, value, path });
+  const device = typeof body.device === "string" ? body.device.slice(0, 16) : "";
+  const network = typeof body.network === "string" ? body.network.slice(0, 16) : "";
+  const detail = metric === "ttfb" && device ? `${device}|${network || "unknown"}`.slice(0, 48) : null;
+  noteSample({ kind: "vital", metric, value, path, detail });
   return NextResponse.json({ ok: true });
 }
