@@ -1,1 +1,193 @@
-/* Payload admin custom styles */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --font-body: Tahoma, "Segoe UI", sans-serif;
+  --theme-bg: #f3f3ef;
+  --theme-text: #141414;
+  --theme-input-bg: #ffffff;
+  --theme-border-color: #141414;
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f7f7f2;
+  --theme-elevation-100: #ecece4;
+  --theme-elevation-150: #e2e2d8;
+  --theme-elevation-200: #d5d5c9;
+  --theme-elevation-250: #c7c7ba;
+  --theme-elevation-300: #b0b0a4;
+  --theme-elevation-350: #8f8f84;
+  --theme-elevation-400: #6e6e65;
+  --theme-elevation-450: #55554e;
+  --theme-elevation-500: #3f3f3a;
+  --theme-elevation-550: #33332f;
+  --theme-elevation-600: #2a2a26;
+  --theme-elevation-700: #1e1e1b;
+  --theme-elevation-750: #171714;
+  --theme-elevation-800: #141412;
+  --theme-elevation-850: #10100e;
+  --theme-elevation-900: #0c0c0b;
+  --theme-elevation-950: #070706;
+  --theme-elevation-1000: #000000;
+  --theme-success-50: #f6ffcc;
+  --theme-success-100: #e9ff8a;
+  --theme-success-150: #dfff55;
+  --theme-success-200: #d4ff22;
+  --theme-success-300: #c8ff00;
+  --theme-success-400: #b6ea00;
+  --theme-success-500: #9ccc00;
+  --theme-success-600: #6d8f00;
+  --style-radius-s: 0px;
+  --style-radius-m: 0px;
+  --style-radius-l: 0px;
+}
+
+body {
+  background: var(--theme-bg);
+}
+
+.nav {
+  background: #111111;
+  color: #f5f5f5;
+  border-inline-end: 2px solid #111111;
+}
+
+.nav a,
+.nav button {
+  border-radius: 0;
+}
+
+.nav a {
+  color: #f4f4f4;
+}
+
+.nav a:hover,
+.nav a.active,
+.nav__link--active {
+  background: #c8ff00;
+  color: #111111;
+}
+
+.nav-group__toggle {
+  color: #c8ff00;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.app-header {
+  background: #111111;
+  color: #ffffff;
+  border-bottom: 2px solid #111111;
+}
+
+.app-header a,
+.app-header button,
+.app-header svg {
+  color: #ffffff;
+}
+
+.template-default,
+.dashboard {
+  background:
+    linear-gradient(#c8ff00, #c8ff00) top / 100% 8px no-repeat,
+    #f3f3ef;
+}
+
+.card,
+.collection-list__tables,
+.table {
+  border-radius: 0;
+}
+
+.card {
+  border: 2px solid #141414;
+  box-shadow: 4px 4px 0 #141414;
+  background: #ffffff;
+}
+
+.btn {
+  border-radius: 0;
+  font-weight: 700;
+}
+
+.btn--style-primary {
+  background: #111111;
+  color: #c8ff00;
+  border: 2px solid #111111;
+  box-shadow: 3px 3px 0 #c8ff00;
+}
+
+.btn--style-primary:hover {
+  background: #c8ff00;
+  color: #111111;
+  box-shadow: none;
+  transform: translate(1px, 1px);
+}
+
+input,
+textarea,
+select,
+.react-select__control {
+  border-radius: 0 !important;
+}
+
+.puzzle-admin-hero {
+  display: grid;
+  gap: 22px;
+  margin-bottom: 28px;
+  padding: 28px;
+  background: #111111;
+  color: #ffffff;
+  border: 2px solid #111111;
+  box-shadow: 8px 8px 0 #c8ff00;
+}
+
+.puzzle-admin-hero h1 {
+  margin: 6px 0 8px;
+  font-size: 42px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.puzzle-admin-hero__kicker {
+  margin: 0;
+  color: #c8ff00;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.puzzle-admin-hero__copy p:last-child {
+  max-width: 62ch;
+  margin: 0;
+  color: #e7e7e7;
+}
+
+.puzzle-admin-hero__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.puzzle-admin-hero__grid a {
+  display: grid;
+  gap: 4px;
+  min-height: 92px;
+  padding: 14px;
+  background: #ffffff;
+  color: #111111;
+  text-decoration: none;
+  border: 2px solid #c8ff00;
+}
+
+.puzzle-admin-hero__grid a:hover {
+  background: #c8ff00;
+}
+
+.puzzle-admin-hero__grid span {
+  color: #555555;
+  font-size: 12px;
+}
+
+.puzzle-admin-hero__grid a:hover span {
+  color: #111111;
+}

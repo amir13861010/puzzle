@@ -4,7 +4,9 @@ const isAdmin = ({ req }: { req: { user?: unknown } }) => Boolean(req.user);
 
 export const CartShares: CollectionConfig = {
   slug: "cart_shares",
+  labels: { singular: "گزارش سبد", plural: "گزارش سبدها" },
   admin: {
+    group: "تنظیمات سایت",
     useAsTitle: "action",
     defaultColumns: ["createdAt", "action", "total"],
     description: "گزارش کپی و اشتراک‌گذاری سبد خرید",

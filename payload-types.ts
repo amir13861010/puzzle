@@ -186,6 +186,8 @@ export interface User {
   collection: 'users';
 }
 /**
+ * تصاویر قبل از آپلود در مرورگر فشرده می‌شوند و فقط دو نسخهٔ سبک وب‌پی ساخته می‌شود.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -214,14 +216,6 @@ export interface Media {
       filename?: string | null;
     };
     card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    hero?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -502,6 +496,8 @@ export interface SectionLayout {
   createdAt: string;
 }
 /**
+ * کاور تکی یا گالری اسلایدری را از تب تصاویر انتخاب کن. داخل متن هم می‌توانی تصویر، اسلایدر و باکس تاکید بگذاری.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
@@ -513,15 +509,6 @@ export interface Post {
    */
   slug: string;
   excerpt?: string | null;
-  coverImage?: (string | null) | Media;
-  /**
-   * اول دسته مادر رو انتخاب کن
-   */
-  parentCategory: string | PostCategory;
-  /**
-   * بعد از انتخاب دسته مادر، زیردسته رو انتخاب کن
-   */
-  subCategory: string | PostCategory;
   content: {
     root: {
       type: string;
@@ -537,8 +524,29 @@ export interface Post {
     };
     [k: string]: unknown;
   };
-  status: 'draft' | 'published';
-  publishedAt?: string | null;
+  mediaLayout: 'single' | 'slider';
+  /**
+   * در حالت تک‌تصویر همین عکس نمایش داده می‌شود. در حالت اسلایدر، عکس اول گالری است.
+   */
+  coverImage?: (string | null) | Media;
+  /**
+   * این تصویرها بعد از تصویر اصلی در اسلایدر می‌آیند.
+   */
+  gallery?:
+    | {
+        image: string | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * اول دسته مادر رو انتخاب کن
+   */
+  parentCategory: string | PostCategory;
+  /**
+   * بعد از انتخاب دسته مادر، زیردسته رو انتخاب کن
+   */
+  subCategory: string | PostCategory;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -547,6 +555,8 @@ export interface Post {
      */
     image?: (string | null) | Media;
   };
+  status: 'draft' | 'published';
+  publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -845,16 +855,6 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
-        hero?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
       };
 }
 /**
@@ -1104,12 +1104,18 @@ export interface PostsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   excerpt?: T;
+  content?: T;
+  mediaLayout?: T;
   coverImage?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
   parentCategory?: T;
   subCategory?: T;
-  content?: T;
-  status?: T;
-  publishedAt?: T;
   meta?:
     | T
     | {
@@ -1117,6 +1123,8 @@ export interface PostsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  status?: T;
+  publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

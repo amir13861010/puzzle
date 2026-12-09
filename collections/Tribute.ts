@@ -1,9 +1,16 @@
 import type { CollectionConfig } from "payload";
+import { revalidatePublicContent, revalidatePublicDelete } from "./hooks/revalidateContent";
 
 export const Tribute: CollectionConfig = {
   slug: "tribute",
+  labels: { singular: "یادبود", plural: "یادبود" },
   admin: {
     useAsTitle: "title",
+    group: "صفحه اصلی",
+  },
+  hooks: {
+    afterChange: [revalidatePublicContent],
+    afterDelete: [revalidatePublicDelete],
   },
   fields: [
     {

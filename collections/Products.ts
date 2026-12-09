@@ -1,9 +1,16 @@
 import type { CollectionConfig } from "payload";
+import { revalidatePublicContent, revalidatePublicDelete } from "./hooks/revalidateContent";
 
 export const Products: CollectionConfig = {
   slug: "products",
+  labels: { singular: "محصول", plural: "محصولات" },
   admin: {
     useAsTitle: "name",
+    group: "فروشگاه",
+  },
+  hooks: {
+    afterChange: [revalidatePublicContent],
+    afterDelete: [revalidatePublicDelete],
   },
   fields: [
     {

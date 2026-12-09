@@ -1,10 +1,17 @@
 import type { CollectionConfig } from "payload";
+import { revalidatePublicContent, revalidatePublicDelete } from "./hooks/revalidateContent";
 
 export const PostCategories: CollectionConfig = {
   slug: "post_categories",
+  labels: { singular: "دسته مقاله", plural: "دسته‌های مقاله" },
   admin: {
+    group: "محتوا",
     useAsTitle: "name",
     defaultColumns: ["name", "parent", "slug"],
+  },
+  hooks: {
+    afterChange: [revalidatePublicContent],
+    afterDelete: [revalidatePublicDelete],
   },
   fields: [
     {

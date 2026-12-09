@@ -2,7 +2,9 @@ import type { CollectionConfig } from "payload";
 
 export const Comments: CollectionConfig = {
   slug: "comments",
+  labels: { singular: "نظر", plural: "نظرها" },
   admin: {
+    group: "محتوا",
     useAsTitle: "fullName",
     defaultColumns: ["fullName", "email", "post", "approved", "createdAt"],
     description: "کامنت‌های وبلاگ",

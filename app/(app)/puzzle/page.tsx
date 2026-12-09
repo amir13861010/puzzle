@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/puzzle" },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default function PuzzleCoursesPage() {
   return <CoursesCatalog type="puzzle" />;

@@ -1,32 +1,42 @@
 import type { CollectionConfig } from "payload";
 
+const webp = (quality: number) => ({
+  format: "webp" as const,
+  options: {
+    quality,
+    effort: 1,
+    smartSubsample: true,
+  },
+});
+
 export const Media: CollectionConfig = {
   slug: "media",
-  // Files are used as public site images, so Payload's static file handler
-  // must allow anonymous reads as well as the Media document API.
+  labels: { singular: "رسانه", plural: "رسانه" },
+  admin: {
+    group: "محتوا",
+    description: "تصاویر قبل از آپلود در مرورگر فشرده می‌شوند و فقط دو نسخهٔ سبک وب‌پی ساخته می‌شود.",
+  },
   access: {
     read: () => true,
   },
   upload: {
     adminThumbnail: "thumbnail",
+    focalPoint: false,
+    crop: false,
     imageSizes: [
       {
         name: "thumbnail",
-        width: 400,
-        height: 300,
-        position: "centre",
+        width: 480,
+        withoutEnlargement: true,
+        formatOptions: webp(62),
+        admin: { disableListColumn: true, disableListFilter: true },
       },
       {
         name: "card",
-        width: 768,
-        height: 1024,
-        position: "centre",
-      },
-      {
-        name: "hero",
-        width: 1920,
-        height: 1080,
-        position: "centre",
+        width: 1400,
+        withoutEnlargement: true,
+        formatOptions: webp(74),
+        admin: { disableListColumn: true, disableListFilter: true },
       },
     ],
   },
@@ -34,6 +44,8 @@ export const Media: CollectionConfig = {
     {
       name: "alt",
       type: "text",
+      label: "متن جایگزین",
+      admin: { rtl: true },
     },
   ],
 };

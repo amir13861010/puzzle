@@ -1,10 +1,17 @@
 import type { CollectionConfig } from "payload";
+import { revalidatePublicContent, revalidatePublicDelete } from "./hooks/revalidateContent";
 
 export const Gallery: CollectionConfig = {
   slug: "gallery",
+  labels: { singular: "گالری", plural: "گالری" },
   orderable: true,
   admin: {
     useAsTitle: "title",
+    group: "صفحه اصلی",
+  },
+  hooks: {
+    afterChange: [revalidatePublicContent],
+    afterDelete: [revalidatePublicDelete],
   },
   fields: [
     {

@@ -1,9 +1,11 @@
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { EXPERIMENTAL_TableFeature, lexicalEditor } from "@payloadcms/richtext-lexical";
 import { buildConfig, type Plugin } from "payload";
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import sharp from "sharp";
+import { migrations } from "./migrations";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
@@ -33,6 +35,9 @@ import { SEOSettings } from "./globals/SEOSettings";
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
+sharp.simd(true);
+sharp.concurrency(Math.max(1, Math.min(4, os.availableParallelism())));
+
 const mediaUploadProgressPlugin: Plugin = (config) => {
   const providers = config.admin?.components?.providers;
   const blobProvider = providers?.find(
@@ -57,6 +62,17 @@ const mediaUploadProgressPlugin: Plugin = (config) => {
 export default buildConfig({
   admin: {
   user: "users",
+  meta: {
+    titleSuffix: "— پازل",
+    icons: [{ url: "/og-image.svg" }],
+  },
+  components: {
+    beforeDashboard: ["./components/admin/BeforeDashboard#default"],
+    graphics: {
+      Logo: "./components/admin/Logo#default",
+      Icon: "./components/admin/Icon#default",
+    },
+  },
   importMap: {
     baseDir: path.resolve(dirname),
   },
@@ -116,11 +132,14 @@ plugins: [
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || "",
+      max: 10,
+      idleTimeoutMillis: 20_000,
       ssl: {
         rejectUnauthorized: false,
       },
     },
     idType: "uuid",
+    prodMigrations: migrations,
   }),
   sharp,
 });

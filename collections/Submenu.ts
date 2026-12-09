@@ -2,9 +2,11 @@ import type { CollectionConfig } from "payload";
 
 export const Submenu: CollectionConfig = {
   slug: "submenu",
+  labels: { singular: "زیرمنو", plural: "زیرمنوها" },
   orderable: true,
   admin: {
     useAsTitle: "label",
+    group: "تنظیمات سایت",
   },
   fields: [
     {

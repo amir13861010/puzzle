@@ -2,7 +2,9 @@ import type { CollectionConfig } from "payload";
 
 export const NewsletterSubscribers: CollectionConfig = {
   slug: "newsletter_subscribers",
+  labels: { singular: "عضو خبرنامه", plural: "اعضای خبرنامه" },
   admin: {
+    group: "تنظیمات سایت",
     useAsTitle: "email",
     defaultColumns: ["email", "createdAt"],
     description: "ایمیل‌های ثبت‌شده در خبرنامهٔ سایت",

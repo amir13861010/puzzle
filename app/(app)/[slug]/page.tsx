@@ -1,24 +1,48 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getPayloadClient } from "@/lib/payload";
-import { RichText } from "@payloadcms/richtext-lexical/react";
 import { ArrowRight, Clock, Calendar, Asterisk } from "lucide-react";
 import BlogComments from "@/components/BlogComments";
 import ShareButton from "@/components/ShareButton";
+import BlogCover from "@/components/blog/BlogCover";
+import PostBody from "@/components/blog/PostBody";
+import { asMedia } from "@/lib/media";
+import { hydrateLexicalMedia, toSlide, type Slide } from "@/lib/lexical-media";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
+const getPublishedPost = cache(async (slug: string) => {
   const payload = await getPayloadClient();
   const posts = await payload.find({
     collection: "posts",
     where: { slug: { equals: slug }, status: { equals: "published" } },
     limit: 1,
-    depth: 1,
+    depth: 2,
   });
-  const post = posts.docs[0];
+  return posts.docs[0] ?? null;
+});
+
+function coverSlides(post: NonNullable<Awaited<ReturnType<typeof getPublishedPost>>>): Slide[] {
+  const cover = toSlide(asMedia(post.coverImage));
+  if (post.mediaLayout !== "slider") return cover ? [cover] : [];
+  const gallery = (post.gallery || [])
+    .map((item) => toSlide(asMedia(item.image), item.caption))
+    .filter((slide): slide is Slide => Boolean(slide));
+  return [...(cover ? [cover] : []), ...gallery];
+}
+
+function readingMinutes(content: unknown) {
+  const words = JSON.stringify(content ?? "")
+    .split(/\s+/)
+    .filter((part) => /[\u0600-\u06FFa-zA-Z]{2,}/.test(part)).length;
+  return Math.max(1, Math.round(words / 180));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPublishedPost(slug);
   if (!post) return { title: "مقاله پیدا نشد" };
   const seo = (post as unknown as { meta?: { title?: string; description?: string; image?: { url?: string } | string } }).meta;
   const title = seo?.title?.trim() || post.title;
@@ -41,18 +65,12 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const payload = await getPayloadClient();
-
-  // واکشی مقاله بر اساس اسلاگ
-  const posts = await payload.find({
-    collection: "posts",
-    where: { slug: { equals: slug }, status: { equals: "published" } },
-    limit: 1,
-    depth: 2,
-  });
-
-  const post = posts.docs[0];
+  const post = await getPublishedPost(slug);
   if (!post) notFound();
+  const payload = await getPayloadClient();
+  const content = await hydrateLexicalMedia(payload, post.content);
+  const slides = coverSlides(post);
+  const minutes = readingMinutes(content);
 
   // استخراج اطلاعات دسته‌بندی
   const parentCategory =
@@ -142,7 +160,7 @@ export default async function BlogPostPage({
               )}
               <span className="flex items-center gap-1.5 text-neutral-700 bg-white border-2 border-black px-3 py-1 font-bold shadow-[2px_2px_0px_#000]">
                 <Clock className="w-3.5 h-3.5" />
-                زمان مطالعه: ۵ دقیقه
+                زمان مطالعه: {minutes.toLocaleString("fa-IR")} دقیقه
               </span>
             </div>
 
@@ -165,31 +183,16 @@ export default async function BlogPostPage({
             )}
           </header>
 
-          {/* کاور اصلی با بردر ۲ پیکسلی و سایه بروتالیستی */}
-          {post.coverImage && typeof post.coverImage === "object" && (
-            <div className="max-w-5xl mx-auto mb-16 md:mb-20">
-              <div className="relative aspect-[16/9] md:aspect-[21/9] overflow-hidden bg-black border-2 border-black shadow-[8px_8px_0px_#000]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={post.coverImage.url || ""}
-                  alt={post.coverImage.alt || post.title}
-                  className="w-full h-full object-cover contrast-105"
-                />
-                <div className="absolute top-3 left-3 bg-black text-white font-mono text-[10px] tracking-widest px-3 py-1 border border-white/20 uppercase">
-                  FIGURE // 01
-                </div>
-              </div>
-            </div>
-          )}
+          <BlogCover slides={slides} />
 
           {/* بدنه و متن اصلی مقاله */}
           <div className="max-w-3xl mx-auto">
-            {post.content && (
+            {content && (
               <div
                 className="payload-richtext text-base md:text-lg leading-[2.3] text-neutral-800 space-y-8 font-light"
                 style={{ fontFamily: "var(--font-doran)" }}
               >
-                <RichText data={post.content} />
+                <PostBody content={content} />
               </div>
             )}
 

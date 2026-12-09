@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import { getPayloadClient } from "@/lib/payload";
 import localFont from "next/font/local";
 import {
@@ -61,8 +62,14 @@ export async function generateMetadata(): Promise<Metadata> {
   let settings: typeof defaults & Record<string, unknown> = defaults;
 
   try {
-    const payload = await getPayloadClient();
-    const global = await payload.findGlobal({ slug: "seo-settings" as never });
+    const global = await unstable_cache(
+      async () => {
+        const payload = await getPayloadClient();
+        return payload.findGlobal({ slug: "seo-settings" as never });
+      },
+      ["seo-settings"],
+      { revalidate: 300, tags: ["payload"] },
+    )();
     settings = { ...defaults, ...(global as unknown as Record<string, unknown>) } as typeof settings;
   } catch (error) {
     console.error("Failed to load SEO settings", error);

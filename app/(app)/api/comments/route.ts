@@ -24,7 +24,14 @@ export async function GET(request: Request) {
     limit: 100,
   });
 
-  return NextResponse.json({ comments: comments.docs });
+  return NextResponse.json(
+    { comments: comments.docs },
+    {
+      headers: {
+        "Cache-Control": "public, max-age=15, s-maxage=15, stale-while-revalidate=60",
+      },
+    },
+  );
 }
 
 export async function POST(request: Request) {

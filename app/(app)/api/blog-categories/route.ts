@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { unstable_cache } from "next/cache";
 import { getPayloadClient } from "@/lib/payload";
 
-export async function GET() {
+const loadBlogCategories = unstable_cache(
+  async () => {
   const payload = await getPayloadClient();
 
   const categories = await payload.find({
@@ -55,5 +57,20 @@ export async function GET() {
       })),
   }));
 
-  return NextResponse.json({ categories: tree });
+  return tree;
+  },
+  ["blog-categories"],
+  { revalidate: 60, tags: ["payload", "blog"] },
+);
+
+export async function GET() {
+  const tree = await loadBlogCategories();
+  return NextResponse.json(
+    { categories: tree },
+    {
+      headers: {
+        "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
+      },
+    },
+  );
 }

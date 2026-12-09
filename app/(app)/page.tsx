@@ -23,7 +23,7 @@ import CoachesSection from "@/components/sections/CoachesSection";
 import TestimonialsSection from "@/components/sections/TestimonialsSection";
 import FAQ from "@/components/sections/FAQ";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Home() {
   const [

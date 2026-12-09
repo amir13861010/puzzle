@@ -16,9 +16,46 @@ type ProviderProps = {
 type UploadStatus = {
   filename: string;
   percentage: number;
-  state: "uploading" | "complete" | "error";
+  state: "preparing" | "uploading" | "complete" | "error";
   message?: string;
 };
+
+const MAX_EDGE = 1920;
+
+async function compressImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  if (file.type === "image/gif" || file.type === "image/svg+xml") return file;
+  if (file.size < 350_000) return file;
+
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    return file;
+  }
+
+  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    bitmap.close();
+    return file;
+  }
+  context.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+
+  const blob = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob(resolve, "image/webp", 0.8);
+  });
+  if (!blob || blob.size >= file.size * 0.92) return file;
+
+  const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
+  return new File([blob], name, { type: "image/webp", lastModified: Date.now() });
+}
 
 export default function MediaUploadProgressProvider({
   children,
@@ -45,7 +82,9 @@ export default function MediaUploadProgressProvider({
       setUploadHandler({
         collectionSlug: "media",
         handler: async ({ docPrefix, file, updateFilename }) => {
-          setStatus({ filename: file.name, percentage: 0, state: "uploading" });
+          setStatus({ filename: file.name, percentage: 0, state: "preparing" });
+          const prepared = await compressImage(file);
+          setStatus({ filename: prepared.name, percentage: 0, state: "uploading" });
           try {
             const endpoint = formatAdminURL({
               apiRoute,
@@ -56,8 +95,8 @@ export default function MediaUploadProgressProvider({
               body: JSON.stringify({
                 collectionSlug,
                 docPrefix,
-                filename: file.name,
-                mimeType: file.type,
+                filename: prepared.name,
+                mimeType: prepared.type,
               }),
               credentials: "include",
               headers: { "Content-Type": "application/json" },
@@ -72,25 +111,26 @@ export default function MediaUploadProgressProvider({
               await issueResponse.json();
             updateFilename(filename);
 
-            await upload(pathname, file, {
+            await upload(pathname, prepared, {
               access: "public",
+              multipart: prepared.size > 1_500_000,
               clientPayload: JSON.stringify({
                 collectionSlug,
-                mimeType: file.type,
+                mimeType: prepared.type,
                 signedReceipt: clientUploadContext.signedReceipt,
               }),
-              contentType: file.type,
+              contentType: prepared.type,
               handleUploadUrl: endpoint,
               onUploadProgress: ({ percentage }) => {
                 setStatus({
-                  filename: file.name,
+                  filename: prepared.name,
                   percentage: Math.round(percentage),
                   state: "uploading",
                 });
               },
             });
 
-            setStatus({ filename: file.name, percentage: 100, state: "complete" });
+            setStatus({ filename: prepared.name, percentage: 100, state: "complete" });
             window.setTimeout(() => setStatus(null), 1800);
             return {
               prefix: clientUploadContext.prefix ?? prefix,
@@ -98,7 +138,7 @@ export default function MediaUploadProgressProvider({
             };
           } catch (error) {
             setStatus({
-              filename: file.name,
+              filename: prepared.name,
               percentage: 0,
               state: "error",
               message:
@@ -147,21 +187,23 @@ export default function MediaUploadProgressProvider({
         >
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {status.state === "uploading"
-                ? `در حال آپلود ${status.filename}`
-                : status.state === "complete"
-                  ? `آپلود ${status.filename} کامل شد`
-                  : `آپلود ${status.filename} ناموفق بود`}
+              {status.state === "preparing"
+                ? `آماده‌سازی ${status.filename}`
+                : status.state === "uploading"
+                  ? `در حال آپلود ${status.filename}`
+                  : status.state === "complete"
+                    ? `آپلود ${status.filename} کامل شد`
+                    : `آپلود ${status.filename} ناموفق بود`}
             </span>
-            <strong>{status.state === "uploading" ? `${status.percentage}%` : ""}</strong>
+            <strong>{status.state === "uploading" ? `${status.percentage}%` : status.state === "preparing" ? "…" : ""}</strong>
           </div>
-          {status.state === "uploading" && (
+          {(status.state === "uploading" || status.state === "preparing") && (
             <div
               style={{ height: 5, marginTop: 10, overflow: "hidden", borderRadius: 5, background: "#ffffff33" }}
             >
               <div
                 style={{
-                  width: `${status.percentage}%`,
+                  width: status.state === "preparing" ? "35%" : `${status.percentage}%`,
                   height: "100%",
                   background: "#c8ff00",
                   transition: "width 150ms ease",
