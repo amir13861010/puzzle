@@ -16,7 +16,14 @@ export async function POST(request: Request) {
     async start(controller) {
       const send = (event: unknown) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       try {
-        const report = await runMediaOptimize({ payload, onProgress: (event) => send(event) });
+        const url = new URL(request.url);
+        const proto = request.headers.get("x-forwarded-proto") || url.protocol.replace(":", "");
+        const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
+        const report = await runMediaOptimize({
+          origin: `${proto}://${host}`,
+          payload,
+          onProgress: (event) => send(event),
+        });
         send({ type: "done", report });
       } catch (error) {
         send({ type: "error", message: error instanceof Error ? error.message : "بررسی فایل‌ها کامل نشد." });
