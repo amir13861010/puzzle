@@ -1,4 +1,5 @@
 const links = [
+  { href: "/admin/monitoring", label: "مانیتورینگ", hint: "سئو، سرعت، دیتابیس" },
   { href: "/admin/collections/posts/create", label: "مقاله جدید", hint: "نوشته، کاور یا اسلایدر" },
   { href: "/admin/collections/posts", label: "مقاله‌ها", hint: "ویرایش و انتشار" },
   { href: "/admin/collections/media", label: "رسانه", hint: "آپلود تصویر" },

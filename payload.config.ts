@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import sharp from "sharp";
 import { up as ensurePostGallery } from "./migrations/20261209_142200_add_post_gallery";
+import { ensureMonitoringTable } from "./lib/monitoring/schema";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
@@ -68,6 +69,15 @@ export default buildConfig({
   },
   components: {
     beforeDashboard: ["./components/admin/BeforeDashboard#default"],
+    beforeNavLinks: ["./components/admin/MonitoringNavLink#default"],
+    views: {
+      monitoring: {
+        Component: "./components/admin/MonitoringView#default",
+        path: "/monitoring",
+        exact: true,
+        meta: { title: "مانیتورینگ" },
+      },
+    },
     graphics: {
       Logo: "./components/admin/Logo#default",
       Icon: "./components/admin/Icon#default",
@@ -144,6 +154,7 @@ plugins: [
     const db = (payload.db as { drizzle?: Parameters<typeof ensurePostGallery>[0]["db"] }).drizzle;
     if (!db) return;
     await ensurePostGallery({ db, payload, req: {} as never });
+    await ensureMonitoringTable(payload);
   },
   sharp,
 });
