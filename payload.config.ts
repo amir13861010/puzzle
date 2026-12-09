@@ -8,6 +8,7 @@ import sharp from "sharp";
 import { up as ensurePostGallery } from "./migrations/20261209_142200_add_post_gallery";
 import { ensureMonitoringTable } from "./lib/monitoring/schema";
 import { ensureMediaOptimizationTable } from "./lib/tools/media-optimizer/schema";
+import { ensureSecurityTable } from "./lib/security/schema";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
@@ -105,6 +106,12 @@ export default buildConfig({
         exact: true,
         meta: { title: "مدیریت تصاویر" },
       },
+      shield: {
+        Component: "./components/admin/tools/ShieldView#default",
+        path: "/tools/shield",
+        exact: true,
+        meta: { title: "سپر امنیتی" },
+      },
     },
     graphics: {
       Logo: "./components/admin/Logo#default",
@@ -184,6 +191,7 @@ plugins: [
     await ensurePostGallery({ db, payload, req: {} as never });
     await ensureMonitoringTable(payload);
     await ensureMediaOptimizationTable(payload);
+    await ensureSecurityTable(payload);
   },
   sharp,
 });

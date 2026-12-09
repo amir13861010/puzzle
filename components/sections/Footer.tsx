@@ -56,7 +56,6 @@ export default function Footer() {
             <ul className="space-y-4">
               {[
                 { label: "صفحه اصلی", href: "/" },
-                { label: "رویدادها و میت‌آپ‌ها", href: "/events" },
                 { label: "دوره‌ها و بوت‌کمپ‌ها", href: "/courses" },
                 { label: "محصولات و ابزارها", href: "/store" },
                 { label: "کتاب‌خانه تخصصی", href: "/#books" },

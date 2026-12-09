@@ -38,6 +38,7 @@ import { default as default_tools_nav } from '../../../components/admin/ToolsNav
 import { default as default_tools_view } from '../../../components/admin/tools/ToolsView'
 import { default as default_speed_test_view } from '../../../components/admin/tools/SpeedTestView'
 import { default as default_media_tool_view } from '../../../components/admin/tools/MediaToolView'
+import { default as default_shield_view } from '../../../components/admin/tools/ShieldView'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { default as default_16b4d93197c37038221a6bad1053369a } from '../../../components/admin/MediaUploadProgressProvider'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -84,6 +85,7 @@ export const importMap = {
   "./components/admin/tools/ToolsView#default": default_tools_view,
   "./components/admin/tools/SpeedTestView#default": default_speed_test_view,
   "./components/admin/tools/MediaToolView#default": default_media_tool_view,
+  "./components/admin/tools/ShieldView#default": default_shield_view,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "./components/admin/MediaUploadProgressProvider#default": default_16b4d93197c37038221a6bad1053369a,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

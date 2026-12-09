@@ -21,4 +21,11 @@ export const tools: ToolModule[] = [
     href: "/admin/tools/media",
     enabled: true,
   },
+  {
+    slug: "shield",
+    title: "سپر امنیتی",
+    description: "روی هر درخواست کار می‌کند و تزریق SQL، فایل مخرب، مسیر غیرمجاز و ابزارهای شناسایی را قبل از رسیدن به سایت قطع می‌کند.",
+    href: "/admin/tools/shield",
+    enabled: true,
+  },
 ];
