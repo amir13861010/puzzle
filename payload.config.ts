@@ -5,7 +5,7 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import sharp from "sharp";
-import { migrations } from "./migrations";
+import { up as ensurePostGallery } from "./migrations/20261209_142200_add_post_gallery";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
@@ -139,7 +139,11 @@ plugins: [
       },
     },
     idType: "uuid",
-    prodMigrations: migrations,
   }),
+  onInit: async (payload) => {
+    const db = (payload.db as { drizzle?: Parameters<typeof ensurePostGallery>[0]["db"] }).drizzle;
+    if (!db) return;
+    await ensurePostGallery({ db, payload, req: {} as never });
+  },
   sharp,
 });
