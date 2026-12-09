@@ -40,7 +40,13 @@ sharp.simd(true);
 sharp.concurrency(Math.max(1, Math.min(4, os.availableParallelism())));
 
 const mediaUploadProgressPlugin: Plugin = (config) => {
-  const providers = config.admin?.components?.providers;
+  config.admin ??= {};
+  config.admin.components ??= {};
+  config.admin.components.providers ??= [];
+  const providers = config.admin.components.providers;
+  if (!providers.some((provider) => provider === "./components/admin/AdminDirection#default")) {
+    providers.push("./components/admin/AdminDirection#default");
+  }
   const blobProvider = providers?.find(
     (provider) =>
       typeof provider === "object" &&

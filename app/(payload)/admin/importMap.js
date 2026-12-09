@@ -31,6 +31,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { default as default_03ec9ad23b0bb66bfcac66241d9063eb } from '../../../components/admin/Icon'
 import { default as default_078be3ac59220a397a1074e5597d364f } from '../../../components/admin/Logo'
 import { default as default_0ccc0fb7ed23fd1f831a54ba6debf0d2 } from '../../../components/admin/BeforeDashboard'
+import { default as default_admin_direction } from '../../../components/admin/AdminDirection'
 import { default as default_monitoring_nav } from '../../../components/admin/MonitoringNavLink'
 import { default as default_monitoring_view } from '../../../components/admin/MonitoringView'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
@@ -72,6 +73,7 @@ export const importMap = {
   "./components/admin/Icon#default": default_03ec9ad23b0bb66bfcac66241d9063eb,
   "./components/admin/Logo#default": default_078be3ac59220a397a1074e5597d364f,
   "./components/admin/BeforeDashboard#default": default_0ccc0fb7ed23fd1f831a54ba6debf0d2,
+  "./components/admin/AdminDirection#default": default_admin_direction,
   "./components/admin/MonitoringNavLink#default": default_monitoring_nav,
   "./components/admin/MonitoringView#default": default_monitoring_view,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
