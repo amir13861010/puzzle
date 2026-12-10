@@ -28,6 +28,12 @@ export const Media: CollectionConfig = {
     adminThumbnail: "thumbnail",
     focalPoint: false,
     crop: false,
+    // Replacing a file keeps the same address. A year-long cache would keep
+    // showing the previous bytes, including a broken empty upload.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+      return headers;
+    },
     imageSizes: [
       {
         name: "thumbnail",

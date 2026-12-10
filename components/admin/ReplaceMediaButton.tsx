@@ -50,6 +50,13 @@ export default function ReplaceMediaButton() {
     try {
       const prepared = await compressImage(file);
       if (prepared.size < 32) throw new Error("فایل تصویر خالی است و جایگزین نشد.");
+      const dot = prepared.name.lastIndexOf(".");
+      const base = (dot > 0 ? prepared.name.slice(0, dot) : prepared.name).replace(/[()]+/g, "") || "image";
+      const ext = dot > 0 ? prepared.name.slice(dot) : ".webp";
+      const renamed = new File([prepared], `${base}-${Date.now().toString(36)}${ext}`, {
+        type: prepared.type,
+        lastModified: prepared.lastModified,
+      });
       const endpoint = formatAdminURL({
         apiRoute,
         path: "/vercel-blob-client-upload-route",
@@ -61,22 +68,22 @@ export default function ReplaceMediaButton() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           collectionSlug: "media",
-          filename: prepared.name,
-          mimeType: prepared.type,
+          filename: renamed.name,
+          mimeType: renamed.type,
         }),
       });
       if (!issued.ok) throw new Error("آماده‌سازی فایل جدید انجام نشد.");
       const { clientUploadContext, filename, pathname } = await issued.json();
       if (!pathname || !clientUploadContext?.signedReceipt) throw new Error("مسیر ذخیرهٔ فایل جدید مشخص نشد.");
 
-      await upload(pathname, prepared, {
+      await upload(pathname, renamed, {
         access: "public",
-        multipart: prepared.size > 1_500_000,
-        contentType: prepared.type,
+        multipart: renamed.size > 1_500_000,
+        contentType: renamed.type,
         handleUploadUrl: endpoint,
         clientPayload: JSON.stringify({
           collectionSlug: "media",
-          mimeType: prepared.type,
+          mimeType: renamed.type,
           signedReceipt: clientUploadContext.signedReceipt,
         }),
       });
@@ -86,9 +93,9 @@ export default function ReplaceMediaButton() {
       const body = new FormData();
       body.append("_payload", JSON.stringify({ alt: typeof doc.alt === "string" ? doc.alt : "" }));
       body.append("file", JSON.stringify({
-        filename: filename || prepared.name,
-        mimeType: prepared.type,
-        size: prepared.size,
+        filename: filename || renamed.name,
+        mimeType: renamed.type,
+        size: renamed.size,
         clientUploadContext,
       }));
       const saved = await fetch(`${apiRoute}/media/${id}`, {

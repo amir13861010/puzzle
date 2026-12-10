@@ -89,7 +89,9 @@ export default function MediaUploadProgressProvider({
           if (prepared.size < 32) {
             throw new Error("فایل تصویر خالی است و ذخیره نشد.");
           }
-          setStatus({ filename: prepared.name, percentage: 0, state: "uploading" });
+          const safeName = prepared.name.replace(/[()]+/g, "");
+          const uploadFile = safeName === prepared.name ? prepared : new File([prepared], safeName, { type: prepared.type, lastModified: prepared.lastModified });
+          setStatus({ filename: uploadFile.name, percentage: 0, state: "uploading" });
           try {
             const endpoint = formatAdminURL({
               apiRoute,
@@ -100,8 +102,8 @@ export default function MediaUploadProgressProvider({
               body: JSON.stringify({
                 collectionSlug,
                 docPrefix,
-                filename: prepared.name,
-                mimeType: prepared.type,
+                filename: uploadFile.name,
+                mimeType: uploadFile.type,
               }),
               credentials: "include",
               headers: { "Content-Type": "application/json" },
@@ -116,26 +118,26 @@ export default function MediaUploadProgressProvider({
               await issueResponse.json();
             updateFilename(filename);
 
-            await upload(pathname, prepared, {
+            await upload(pathname, uploadFile, {
               access: "public",
-              multipart: prepared.size > 1_500_000,
+              multipart: uploadFile.size > 1_500_000,
               clientPayload: JSON.stringify({
                 collectionSlug,
-                mimeType: prepared.type,
+                mimeType: uploadFile.type,
                 signedReceipt: clientUploadContext.signedReceipt,
               }),
-              contentType: prepared.type,
+              contentType: uploadFile.type,
               handleUploadUrl: endpoint,
               onUploadProgress: ({ percentage }) => {
                 setStatus({
-                  filename: prepared.name,
+                  filename: uploadFile.name,
                   percentage: Math.round(percentage),
                   state: "uploading",
                 });
               },
             });
 
-            setStatus({ filename: prepared.name, percentage: 100, state: "complete" });
+            setStatus({ filename: uploadFile.name, percentage: 100, state: "complete" });
             window.setTimeout(() => setStatus(null), 1800);
             return {
               prefix: clientUploadContext.prefix ?? prefix,
@@ -143,7 +145,7 @@ export default function MediaUploadProgressProvider({
             };
           } catch (error) {
             setStatus({
-              filename: prepared.name,
+              filename: uploadFile.name,
               percentage: 0,
               state: "error",
               message:
