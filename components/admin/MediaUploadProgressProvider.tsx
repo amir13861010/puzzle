@@ -4,6 +4,7 @@ import { upload } from "@vercel/blob/client";
 import { useConfig, useUploadHandlers } from "@payloadcms/ui";
 import { formatAdminURL } from "payload/shared";
 import { useEffect, useState, type ReactNode } from "react";
+import { prepareUploadImage } from "@/lib/uploads/prepare-upload-image";
 
 type ProviderProps = {
   children: ReactNode;
@@ -19,45 +20,6 @@ type UploadStatus = {
   state: "preparing" | "uploading" | "complete" | "error";
   message?: string;
 };
-
-const MAX_EDGE = 1920;
-
-async function compressImage(file: File): Promise<File> {
-  if (!file.type.startsWith("image/")) return file;
-  if (file.type === "image/gif" || file.type === "image/svg+xml") return file;
-  if (file.size < 350_000) return file;
-
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    return file;
-  }
-
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d");
-  if (!context) {
-    bitmap.close();
-    return file;
-  }
-  context.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-
-  const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, "image/webp", 0.8);
-  });
-  // A 0-byte or tiny blob is a failed encode. Saving it stores an empty WebP
-  // that browsers report as "contains errors".
-  if (!blob || blob.size < 2048 || blob.size >= file.size * 0.92) return file;
-
-  const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
-  return new File([blob], name, { type: "image/webp", lastModified: Date.now() });
-}
 
 export default function MediaUploadProgressProvider({
   children,
@@ -85,12 +47,10 @@ export default function MediaUploadProgressProvider({
         collectionSlug: "media",
         handler: async ({ docPrefix, file, updateFilename }) => {
           setStatus({ filename: file.name, percentage: 0, state: "preparing" });
-          const prepared = await compressImage(file);
-          if (prepared.size < 32) {
+          const uploadFile = await prepareUploadImage(file);
+          if (uploadFile.size < 32) {
             throw new Error("فایل تصویر خالی است و ذخیره نشد.");
           }
-          const safeName = prepared.name.replace(/[()]+/g, "");
-          const uploadFile = safeName === prepared.name ? prepared : new File([prepared], safeName, { type: prepared.type, lastModified: prepared.lastModified });
           setStatus({ filename: uploadFile.name, percentage: 0, state: "uploading" });
           try {
             const endpoint = formatAdminURL({

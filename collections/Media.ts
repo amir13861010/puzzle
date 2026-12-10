@@ -1,4 +1,5 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
+import { normalizeUploadedImage } from "@/lib/uploads/normalize-image";
 
 const webp = (quality: number) => ({
   format: "webp" as const,
@@ -14,7 +15,7 @@ export const Media: CollectionConfig = {
   labels: { singular: "رسانه", plural: "رسانه" },
   admin: {
     group: "محتوا",
-    description: "تصاویر قبل از آپلود در مرورگر فشرده می‌شوند و فقط دو نسخهٔ سبک وب‌پی ساخته می‌شود. از داخل هر رسانه می‌توان عکس را با فایل جدید جایگزین کرد.",
+    description: "عکس در هر اندازه‌ای انتخاب می‌شود و قبل از ذخیره، ضلع بلندش حداکثر ۲۴۰۰ پیکسل می‌شود. از داخل هر رسانه می‌توان عکس را جایگزین کرد.",
     components: {
       edit: {
         beforeDocumentControls: ["./components/admin/ReplaceMediaButton#default"],
@@ -48,6 +49,22 @@ export const Media: CollectionConfig = {
         withoutEnlargement: true,
         formatOptions: webp(74),
         admin: { disableListColumn: true, disableListFilter: true },
+      },
+    ],
+  },
+  hooks: {
+    beforeOperation: [
+      async ({ operation, req }) => {
+        if ((operation !== "create" && operation !== "update") || !req.file) return;
+        try {
+          await normalizeUploadedImage(req.file);
+        } catch (error) {
+          req.payload.logger.error({ err: error, msg: "نرمال‌سازی تصویر رسانه ناموفق بود" });
+          const mime = (req.file.mimetype || "").toLowerCase();
+          if (mime.includes("heic") || mime.includes("heif") || req.file.size > 8_000_000) {
+            throw new APIError("این عکس برای ذخیره خیلی بزرگ است. همان فایل را دوباره انتخاب کنید تا قبل از آپلود کوچک شود.", 400);
+          }
+        }
       },
     ],
   },

@@ -4,36 +4,7 @@ import { upload } from "@vercel/blob/client";
 import { useConfig, useDocumentInfo } from "@payloadcms/ui";
 import { formatAdminURL } from "payload/shared";
 import { useRef, useState } from "react";
-
-const MAX_EDGE = 1920;
-
-async function compressImage(file: File): Promise<File> {
-  if (!file.type.startsWith("image/") || file.type === "image/gif" || file.type === "image/svg+xml" || file.size < 350_000) {
-    return file;
-  }
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    return file;
-  }
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d");
-  if (!context) {
-    bitmap.close();
-    return file;
-  }
-  context.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.8));
-  if (!blob || blob.size < 2048 || blob.size >= file.size * 0.92) return file;
-  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
-}
+import { prepareUploadImage } from "@/lib/uploads/prepare-upload-image";
 
 export default function ReplaceMediaButton() {
   const { id, collectionSlug } = useDocumentInfo();
@@ -48,15 +19,14 @@ export default function ReplaceMediaButton() {
     setBusy(true);
     setMessage("در حال جایگزینی...");
     try {
-      const prepared = await compressImage(file);
+      const prepared = await prepareUploadImage(file);
       if (prepared.size < 32) throw new Error("فایل تصویر خالی است و جایگزین نشد.");
       const dot = prepared.name.lastIndexOf(".");
-      const base = (dot > 0 ? prepared.name.slice(0, dot) : prepared.name).replace(/[()]+/g, "") || "image";
-      const ext = dot > 0 ? prepared.name.slice(dot) : ".webp";
-      const renamed = new File([prepared], `${base}-${Date.now().toString(36)}${ext}`, {
-        type: prepared.type,
-        lastModified: prepared.lastModified,
-      });
+      const renamed = new File(
+        [prepared],
+        `${prepared.name.slice(0, dot)}-${Date.now().toString(36)}${prepared.name.slice(dot)}`,
+        { type: prepared.type, lastModified: prepared.lastModified },
+      );
       const endpoint = formatAdminURL({
         apiRoute,
         path: "/vercel-blob-client-upload-route",
