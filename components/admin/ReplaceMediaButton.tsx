@@ -31,7 +31,7 @@ async function compressImage(file: File): Promise<File> {
   context.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.8));
-  if (!blob || blob.size >= file.size * 0.92) return file;
+  if (!blob || blob.size < 2048 || blob.size >= file.size * 0.92) return file;
   return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
 }
 
@@ -49,6 +49,7 @@ export default function ReplaceMediaButton() {
     setMessage("در حال جایگزینی...");
     try {
       const prepared = await compressImage(file);
+      if (prepared.size < 32) throw new Error("فایل تصویر خالی است و جایگزین نشد.");
       const endpoint = formatAdminURL({
         apiRoute,
         path: "/vercel-blob-client-upload-route",

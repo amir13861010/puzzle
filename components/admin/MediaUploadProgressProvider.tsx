@@ -51,7 +51,9 @@ async function compressImage(file: File): Promise<File> {
   const blob = await new Promise<Blob | null>((resolve) => {
     canvas.toBlob(resolve, "image/webp", 0.8);
   });
-  if (!blob || blob.size >= file.size * 0.92) return file;
+  // A 0-byte or tiny blob is a failed encode. Saving it stores an empty WebP
+  // that browsers report as "contains errors".
+  if (!blob || blob.size < 2048 || blob.size >= file.size * 0.92) return file;
 
   const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
   return new File([blob], name, { type: "image/webp", lastModified: Date.now() });
@@ -84,6 +86,9 @@ export default function MediaUploadProgressProvider({
         handler: async ({ docPrefix, file, updateFilename }) => {
           setStatus({ filename: file.name, percentage: 0, state: "preparing" });
           const prepared = await compressImage(file);
+          if (prepared.size < 32) {
+            throw new Error("فایل تصویر خالی است و ذخیره نشد.");
+          }
           setStatus({ filename: prepared.name, percentage: 0, state: "uploading" });
           try {
             const endpoint = formatAdminURL({
