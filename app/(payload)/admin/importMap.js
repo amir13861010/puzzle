@@ -41,6 +41,7 @@ import { default as default_media_tool_view } from '../../../components/admin/to
 import { default as default_shield_view } from '../../../components/admin/tools/ShieldView'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { default as default_16b4d93197c37038221a6bad1053369a } from '../../../components/admin/MediaUploadProgressProvider'
+import { default as default_replace_media } from '../../../components/admin/ReplaceMediaButton'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -88,5 +89,6 @@ export const importMap = {
   "./components/admin/tools/ShieldView#default": default_shield_view,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "./components/admin/MediaUploadProgressProvider#default": default_16b4d93197c37038221a6bad1053369a,
+  "./components/admin/ReplaceMediaButton#default": default_replace_media,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -14,7 +14,12 @@ export const Media: CollectionConfig = {
   labels: { singular: "رسانه", plural: "رسانه" },
   admin: {
     group: "محتوا",
-    description: "تصاویر قبل از آپلود در مرورگر فشرده می‌شوند و فقط دو نسخهٔ سبک وب‌پی ساخته می‌شود.",
+    description: "تصاویر قبل از آپلود در مرورگر فشرده می‌شوند و فقط دو نسخهٔ سبک وب‌پی ساخته می‌شود. از داخل هر رسانه می‌توان عکس را با فایل جدید جایگزین کرد.",
+    components: {
+      edit: {
+        beforeDocumentControls: ["./components/admin/ReplaceMediaButton#default"],
+      },
+    },
   },
   access: {
     read: () => true,

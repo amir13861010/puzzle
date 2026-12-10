@@ -710,6 +710,37 @@ input[name="slug"] {
   text-decoration: none;
 }
 
+.media-replace {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 320px);
+  margin-bottom: 8px;
+}
+
+.media-replace button {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: #161616;
+  background: #d6ff3f;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.media-replace button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.media-replace p {
+  margin: 0;
+  color: #5e5e57;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 .tools-live-pill {
   padding: 8px 12px;
   color: #161616;
