@@ -77,6 +77,19 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const logging = request.nextUrl.pathname === "/api/security/events" && secret && request.headers.get("x-puzzle-shield") === secret;
   if (logging) return withSafety(NextResponse.next());
 
+  let pathname = request.nextUrl.pathname;
+  try {
+    pathname = decodeURIComponent(pathname);
+  } catch {
+    pathname = request.nextUrl.pathname;
+  }
+  if (pathname === "/&" || pathname === "/$") {
+    return withSafety(NextResponse.redirect(new URL("/", request.url), 301));
+  }
+  if (pathname === "/events") {
+    return withSafety(NextResponse.redirect(new URL("/#events", request.url), 301));
+  }
+
   const body = await peekBody(request);
   const interestingHeaders = ["content-type", "content-disposition", "x-forwarded-host"]
     .map((name) => request.headers.get(name) || "")

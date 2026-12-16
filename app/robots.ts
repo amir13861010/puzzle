@@ -15,7 +15,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   return {
     rules: {
       userAgent: "*",
-      allow: allowIndexing ? "/" : undefined,
+      allow: allowIndexing ? ["/", "/api/media/file/"] : undefined,
       disallow: ["/admin/", "/api/", "/checkout/"],
     },
     sitemap: `${siteUrl.replace(/\/$/, "")}/sitemap.xml`,

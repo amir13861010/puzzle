@@ -29,6 +29,26 @@ const staticPages: MetadataRoute.Sitemap = [
     changeFrequency: "daily",
     priority: 0.8,
   },
+  {
+    url: `${SITE_URL}/blog`,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/coaching`,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  },
+  {
+    url: `${SITE_URL}/about`,
+    changeFrequency: "monthly",
+    priority: 0.4,
+  },
+  {
+    url: `${SITE_URL}/contact`,
+    changeFrequency: "monthly",
+    priority: 0.4,
+  },
 ];
 
 type SitemapDocument = {

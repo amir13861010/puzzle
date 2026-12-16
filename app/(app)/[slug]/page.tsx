@@ -118,9 +118,12 @@ export default async function BlogPostPage({
                 HOME
               </Link>
               <span>/</span>
-              <span className="hover:text-black hover:bg-[#c8ff00] px-1 transition-colors">
+              <Link
+                href="/blog"
+                className="hover:text-black hover:bg-[#c8ff00] px-1 transition-colors"
+              >
                 BLOG
-              </span>
+              </Link>
               {parentCategory && (
                 <>
                   <span>/</span>

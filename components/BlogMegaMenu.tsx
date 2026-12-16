@@ -54,6 +54,9 @@ export default function BlogMegaMenu({
 
         {/* محتوای گرید دسته‌بندی‌ها */}
         <div className="p-6 md:p-8 max-h-[calc(100vh-160px)] overflow-y-auto">
+          <Link href="/blog" onClick={onNavigate} className="mb-6 inline-flex border-2 border-black bg-[#c8ff00] px-3 py-1.5 text-xs font-black hover:bg-black hover:text-white">
+            همه مقاله‌ها
+          </Link>
           {categories.length === 0 ? (
             <div className="py-10 text-center text-neutral-400 font-mono text-xs border border-dashed border-neutral-200">
               {/* NO CATEGORIES */}

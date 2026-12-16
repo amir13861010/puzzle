@@ -186,7 +186,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * تصاویر قبل از آپلود در مرورگر فشرده می‌شوند و فقط دو نسخهٔ سبک وب‌پی ساخته می‌شود.
+ * عکس در هر اندازه‌ای انتخاب می‌شود و قبل از ذخیره، ضلع بلندش حداکثر ۲۴۰۰ پیکسل می‌شود. از داخل هر رسانه می‌توان عکس را جایگزین کرد.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -496,7 +496,7 @@ export interface SectionLayout {
   createdAt: string;
 }
 /**
- * کاور تکی یا گالری اسلایدری را از تب تصاویر انتخاب کن. داخل متن هم می‌توانی تصویر، اسلایدر و باکس تاکید بگذاری.
+ * کاور تکی یا گالری اسلایدری را از تب تصاویر انتخاب کن. فایل صوتی اختیاری آخر مقاله پخش می‌شود. داخل متن هم می‌توانی تصویر، اسلایدر و باکس تاکید بگذاری.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".

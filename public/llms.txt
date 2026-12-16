@@ -8,7 +8,8 @@
 - باشگاه: https://www.puzzleio.ir/club
 - پازل: https://www.puzzleio.ir/puzzle
 - فروشگاه: https://www.puzzleio.ir/store
-- وبلاگ: https://www.puzzleio.ir/blog
+- مجله: https://www.puzzleio.ir/blog
+- کوچ اختصاصی: https://www.puzzleio.ir/coaching
 
 ## درباره محتوا
 - محتوای دوره‌ها، محصولات، گالری، مربیان، همکاران و نظرات از سامانه مدیریت محتوای پازل ارائه می‌شود.

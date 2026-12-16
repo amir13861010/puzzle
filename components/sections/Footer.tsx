@@ -58,6 +58,7 @@ export default function Footer() {
                 { label: "صفحه اصلی", href: "/" },
                 { label: "دوره‌ها و بوت‌کمپ‌ها", href: "/courses" },
                 { label: "محصولات و ابزارها", href: "/store" },
+                { label: "مجله", href: "/blog" },
                 { label: "کتاب‌خانه تخصصی", href: "/#books" },
                 { label: "باشگاه", href: "/club" },
                 { label: "ارتباط با ما", href: "/contact" },

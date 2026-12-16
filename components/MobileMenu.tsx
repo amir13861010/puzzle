@@ -120,6 +120,9 @@ export default function MobileMenu({
                 }`}
               >
                 <div className="py-4 pr-8 flex flex-col gap-5">
+                  <Link href="/blog" onClick={onClose} className="text-sm font-bold text-[#c8ff00]">
+                    همه مقاله‌ها
+                  </Link>
                   {blogCategories.length === 0 ? (
                     <span className="text-xs text-white/30">
                       هنوز دسته‌بندی‌ای اضافه نشده
