@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import sharp from "sharp";
 import { up as ensurePostGallery } from "./migrations/20261209_142200_add_post_gallery";
+import { up as ensurePostAudio } from "./migrations/20261216_120000_add_post_audio";
 import { ensureMonitoringTable } from "./lib/monitoring/schema";
 import { ensureMediaOptimizationTable } from "./lib/tools/media-optimizer/schema";
 import { ensureSecurityTable } from "./lib/security/schema";
@@ -189,6 +190,7 @@ plugins: [
     const db = (payload.db as { drizzle?: Parameters<typeof ensurePostGallery>[0]["db"] }).drizzle;
     if (!db) return;
     await ensurePostGallery({ db, payload, req: {} as never });
+    await ensurePostAudio({ db, payload, req: {} as never });
     await ensureMonitoringTable(payload);
     await ensureMediaOptimizationTable(payload);
     await ensureSecurityTable(payload);

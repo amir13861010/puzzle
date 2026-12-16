@@ -7,7 +7,8 @@ import BlogComments from "@/components/BlogComments";
 import ShareButton from "@/components/ShareButton";
 import BlogCover from "@/components/blog/BlogCover";
 import PostBody from "@/components/blog/PostBody";
-import { asMedia } from "@/lib/media";
+import ArticleAudio from "@/components/blog/ArticleAudio";
+import { asMedia, isAudioFile } from "@/lib/media";
 import { hydrateLexicalMedia, toSlide, type Slide } from "@/lib/lexical-media";
 import type { Metadata } from "next";
 
@@ -71,6 +72,8 @@ export default async function BlogPostPage({
   const content = await hydrateLexicalMedia(payload, post.content);
   const slides = coverSlides(post);
   const minutes = readingMinutes(content);
+  const audio = asMedia(post.audio);
+  const audioSrc = audio && isAudioFile(audio.mimeType, audio.filename) ? audio.url : null;
 
   // استخراج اطلاعات دسته‌بندی
   const parentCategory =
@@ -195,6 +198,8 @@ export default async function BlogPostPage({
                 <PostBody content={content} />
               </div>
             )}
+
+            {audioSrc && <ArticleAudio src={audioSrc} title={post.audioTitle} />}
 
             {/* نوار تعامل و اطلاعات پایان متن */}
             <div className="mt-16 pt-8 border-t-2 border-black flex flex-wrap items-center justify-between gap-4 font-mono text-xs font-bold">

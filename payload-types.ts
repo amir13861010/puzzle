@@ -524,6 +524,14 @@ export interface Post {
     };
     [k: string]: unknown;
   };
+  /**
+   * اختیاری. m4a، mp3، wav یا ogg. این فایل آخر مقاله برای شنونده نمایش داده می‌شود.
+   */
+  audio?: (string | null) | Media;
+  /**
+   * اگر خالی بماند، «نسخه صوتی» نمایش داده می‌شود.
+   */
+  audioTitle?: string | null;
   mediaLayout: 'single' | 'slider';
   /**
    * در حالت تک‌تصویر همین عکس نمایش داده می‌شود. در حالت اسلایدر، عکس اول گالری است.
@@ -1105,6 +1113,8 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   excerpt?: T;
   content?: T;
+  audio?: T;
+  audioTitle?: T;
   mediaLayout?: T;
   coverImage?: T;
   gallery?:

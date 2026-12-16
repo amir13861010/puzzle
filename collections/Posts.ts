@@ -1,4 +1,5 @@
-import type { CollectionConfig, FilterOptionsProps } from "payload";
+import type { CollectionConfig, FilterOptionsProps, PayloadRequest } from "payload";
+import { isAudioFile } from "@/lib/media";
 import { postEditor } from "./postEditor";
 import { revalidatePost, revalidatePostDelete } from "./hooks/revalidateContent";
 
@@ -8,7 +9,7 @@ export const Posts: CollectionConfig = {
   admin: {
     group: "محتوا",
     useAsTitle: "title",
-    description: "کاور تکی یا گالری اسلایدری را از تب تصاویر انتخاب کن. داخل متن هم می‌توانی تصویر، اسلایدر و باکس تاکید بگذاری.",
+    description: "کاور تکی یا گالری اسلایدری را از تب تصاویر انتخاب کن. فایل صوتی اختیاری آخر مقاله پخش می‌شود. داخل متن هم می‌توانی تصویر، اسلایدر و باکس تاکید بگذاری.",
     defaultColumns: ["title", "mediaLayout", "parentCategory", "status", "publishedAt"],
   },
   access: {
@@ -62,6 +63,53 @@ export const Posts: CollectionConfig = {
               required: true,
               label: "محتوای مقاله",
               editor: postEditor,
+            },
+            {
+              name: "audio",
+              type: "upload",
+              relationTo: "media",
+              label: "فایل صوتی",
+              filterOptions: {
+                or: [
+                  { mimeType: { contains: "audio/" } },
+                  { filename: { like: "%.m4a" } },
+                  { filename: { like: "%.mp3" } },
+                  { filename: { like: "%.wav" } },
+                  { filename: { like: "%.ogg" } },
+                  { filename: { like: "%.aac" } },
+                  { filename: { like: "%.flac" } },
+                  { filename: { like: "%.webm" } },
+                ],
+              },
+              admin: {
+                description: "اختیاری. m4a، mp3، wav یا ogg. این فایل آخر مقاله برای شنونده نمایش داده می‌شود.",
+              },
+              validate: async (value: unknown, { req }: { req: PayloadRequest }) => {
+                if (!value) return true;
+                const id = typeof value === "object" && value && "id" in value ? String(value.id) : String(value);
+                try {
+                  const media = await req.payload.findByID({
+                    collection: "media",
+                    id,
+                    depth: 0,
+                    overrideAccess: true,
+                  });
+                  if (isAudioFile(media?.mimeType, media?.filename)) return true;
+                } catch {
+                  return "فایل صوتی پیدا نشد.";
+                }
+                return "فقط فایل صوتی مجاز است؛ مثل m4a، mp3، wav یا ogg.";
+              },
+            },
+            {
+              name: "audioTitle",
+              type: "text",
+              label: "عنوان نسخه صوتی",
+              admin: {
+                rtl: true,
+                description: "اگر خالی بماند، «نسخه صوتی» نمایش داده می‌شود.",
+                condition: (data) => Boolean(data?.audio),
+              },
             },
           ],
         },
