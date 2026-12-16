@@ -12,6 +12,11 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     END $$;
 
     CREATE INDEX IF NOT EXISTS "posts_audio_idx" ON "posts" USING btree ("audio_id");
+
+    -- A dev schema push also created an empty "audio" table and a second
+    -- foreign key. That key rejects every media id, so saving a post fails.
+    ALTER TABLE "posts" DROP CONSTRAINT IF EXISTS "posts_audio_id_audio_id_fk";
+    DROP TABLE IF EXISTS "audio";
   `);
 }
 
