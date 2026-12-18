@@ -158,10 +158,7 @@ plugins: [
   vercelBlobStorage({
     enabled: true,
     collections: {
-      // Public blob URLs. The /api/media/file proxy has returned empty
-      // responses for files that were already stored, which left a blank frame
-      // in the article body.
-      media: { disablePayloadAccessControl: true },
+      media: true,
     },
     token: process.env.BLOB_READ_WRITE_TOKEN || "",
     clientUploads: true,

@@ -1,5 +1,5 @@
 import type { Payload } from "payload";
-import type { MediaLike } from "./media";
+import { mediaUrl, type MediaLike } from "./media";
 
 const ID = /^[0-9a-f-]{16,}$/i;
 
@@ -81,7 +81,7 @@ export type Slide = {
 
 export function toSlide(media: MediaLike | null, caption?: string | null): Slide | null {
   if (!media) return null;
-  const url = media.url || media.sizes?.card?.url || media.sizes?.thumbnail?.url;
+  const url = mediaUrl(media);
   if (!url) return null;
   return {
     url,

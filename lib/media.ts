@@ -29,11 +29,19 @@ export function isAudioFile(mimeType?: string | null, filename?: string | null) 
   return AUDIO_FILE.test(filename || "");
 }
 
+function fileRoute(filename: string) {
+  return `/api/media/file/${encodeURIComponent(filename)}`;
+}
+
 export function mediaUrl(media: MediaLike | null | undefined, size?: "card" | "thumbnail") {
   if (!media) return null;
   const original = media.url || null;
   const sized = size ? media.sizes?.[size]?.url : null;
-  // The original is the file that was actually stored. A resized copy can be
-  // recorded in the document and still come back empty, so it is only a fallback.
-  return original || sized || media.sizes?.card?.url || media.sizes?.thumbnail?.url || null;
+  const direct = original || sized || media.sizes?.card?.url || media.sizes?.thumbnail?.url || null;
+  // A direct Blob address can miss the stored folder and show a blank frame.
+  // The media file route looks the file up and is the address the library uses.
+  if (media.filename && (!direct || direct.includes(".blob.vercel-storage.com"))) {
+    return fileRoute(media.filename);
+  }
+  return direct;
 }
