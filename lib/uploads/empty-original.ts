@@ -31,6 +31,43 @@ type HandlerArgs = {
 
 type MediaFileHandler = (req: unknown, args: HandlerArgs) => Promise<Response | null | undefined> | Response | null | undefined;
 
+type Finder = {
+  payload?: {
+    find: (args: {
+      collection: "media";
+      depth: number;
+      limit: number;
+      overrideAccess: boolean;
+      pagination: false;
+      where: { or: Array<Record<string, { equals: string }>> };
+    }) => Promise<{ docs?: MediaDoc[] }>;
+  };
+};
+
+// Public reads are allowed for everyone, so the file route never loads the
+// media document. Without that document the empty original cannot be matched
+// to its resized copy.
+async function mediaDoc(req: unknown, filename: string, doc: MediaDoc | null | undefined) {
+  if (doc?.filename) return doc;
+  const find = (req as Finder).payload?.find;
+  if (!find) return doc ?? null;
+  const found = await find({
+    collection: "media",
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    pagination: false,
+    where: {
+      or: [
+        { filename: { equals: filename } },
+        { "sizes.thumbnail.filename": { equals: filename } },
+        { "sizes.card.filename": { equals: filename } },
+      ],
+    },
+  });
+  return found.docs?.[0] ?? null;
+}
+
 export function withOriginalFallback<T extends MediaFileHandler>(handler: T): T {
   return (async (req, args) => {
     const response = await handler(req, args);
@@ -41,11 +78,13 @@ export function withOriginalFallback<T extends MediaFileHandler>(handler: T): T 
     if (!filename || args.params?.clientUploadContext || !emptyStoredImage(response, filename)) {
       return response;
     }
-    const fallback = derivativeFilename(args.doc, filename);
+    const doc = await mediaDoc(req, filename, args.doc);
+    const fallback = derivativeFilename(doc, filename);
     if (!fallback) return response;
     await response.body?.cancel().catch(() => undefined);
     const derivative = await handler(req, {
       ...args,
+      doc,
       params: { ...args.params, filename: fallback },
     });
     if (derivative instanceof Response && !emptyStoredImage(derivative, fallback)) return derivative;
