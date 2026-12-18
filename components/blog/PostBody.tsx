@@ -21,13 +21,46 @@ function slidesFrom(images: BlockFields["images"]): Slide[] {
     .filter((slide): slide is Slide => Boolean(slide));
 }
 
+type UploadNode = {
+  fields?: { alt?: string | null };
+  value?: unknown;
+};
+
+function InlineUpload({ node }: { node: UploadNode }) {
+  const media = asMedia(node.value);
+  const url = mediaUrl(media);
+  if (!url || !media) return null;
+  if (media.mimeType && !media.mimeType.startsWith("image/")) {
+    return (
+      <a href={url} rel="noopener noreferrer">
+        {media.filename || media.alt || "فایل"}
+      </a>
+    );
+  }
+  return (
+    <figure className="my-8">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt={node.fields?.alt || media.alt || ""}
+        width={media.width || undefined}
+        height={media.height || undefined}
+        loading="lazy"
+        decoding="async"
+        className="w-full h-auto border-2 border-black shadow-[6px_6px_0px_#000]"
+      />
+    </figure>
+  );
+}
+
 const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
+  upload: ({ node }: { node: UploadNode }) => <InlineUpload node={node} />,
   blocks: {
     figure: ({ node }: { node: { fields: BlockFields } }) => {
       const fields = node.fields;
       const media = asMedia(fields.image);
-      const url = mediaUrl(media, "card");
+      const url = mediaUrl(media);
       if (!url || !media) return null;
       const narrow = fields.width === "medium";
       return (

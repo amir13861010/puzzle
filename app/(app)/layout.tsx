@@ -131,7 +131,11 @@ export async function generateMetadata(): Promise<Metadata> {
         "max-snippet": -1,
       },
     },
-    icons: { icon: "/favicon.ico", shortcut: "/favicon.ico", apple: "/favicon.ico" },
+    icons: {
+      icon: [{ url: "/og-image.svg", type: "image/svg+xml" }],
+      shortcut: [{ url: "/og-image.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/og-image.svg" }],
+    },
   };
 }
 

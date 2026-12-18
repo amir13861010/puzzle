@@ -1,7 +1,19 @@
 import type { Payload } from "payload";
 import type { MediaLike } from "./media";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const ID = /^[0-9a-f-]{16,}$/i;
+
+function hasUrl(value: object) {
+  return "url" in value && typeof (value as { url?: unknown }).url === "string" && Boolean((value as { url: string }).url);
+}
+
+function mediaId(value: unknown): string | null {
+  if (typeof value === "string" && ID.test(value)) return value;
+  if (!value || typeof value !== "object" || !("id" in value)) return null;
+  const id = (value as { id?: unknown }).id;
+  if (typeof id !== "string" || !ID.test(id) || hasUrl(value)) return null;
+  return id;
+}
 
 function walk(node: unknown, visit: (record: Record<string, unknown>) => void) {
   if (Array.isArray(node)) {
@@ -19,17 +31,12 @@ function walk(node: unknown, visit: (record: Record<string, unknown>) => void) {
 function collectIds(content: unknown) {
   const ids = new Set<string>();
   walk(content, (record) => {
-    if (record.type === "upload" && typeof record.value === "string" && UUID.test(record.value)) {
-      ids.add(record.value);
+    if (record.type === "upload") {
+      const id = mediaId(record.value);
+      if (id) ids.add(id);
     }
-    if (typeof record.image === "string" && UUID.test(record.image)) ids.add(record.image);
-    if (Array.isArray(record.images)) {
-      for (const item of record.images) {
-        if (!item || typeof item !== "object") continue;
-        const image = (item as { image?: unknown }).image;
-        if (typeof image === "string" && UUID.test(image)) ids.add(image);
-      }
-    }
+    const imageId = mediaId(record.image);
+    if (imageId) ids.add(imageId);
   });
   return ids;
 }
@@ -50,14 +57,14 @@ export async function hydrateLexicalMedia<T>(payload: Payload, content: T): Prom
   const clone = structuredClone(content);
 
   walk(clone, (record) => {
-    if (record.type === "upload" && typeof record.value === "string") {
-      const doc = byId.get(record.value);
+    if (record.type === "upload") {
+      const id = mediaId(record.value);
+      const doc = id ? byId.get(id) : undefined;
       if (doc) record.value = doc;
     }
-    if (typeof record.image === "string") {
-      const doc = byId.get(record.image);
-      if (doc) record.image = doc;
-    }
+    const imageId = mediaId(record.image);
+    const image = imageId ? byId.get(imageId) : undefined;
+    if (image) record.image = image;
   });
 
   return clone;
@@ -74,21 +81,13 @@ export type Slide = {
 
 export function toSlide(media: MediaLike | null, caption?: string | null): Slide | null {
   if (!media) return null;
-  const card = media.sizes?.card?.url;
-  const thumb = media.sizes?.thumbnail?.url;
-  const url = card || media.url;
+  const url = media.url || media.sizes?.card?.url || media.sizes?.thumbnail?.url;
   if (!url) return null;
-  const sources = [
-    thumb ? `${thumb} 480w` : null,
-    card ? `${card} 1400w` : null,
-    media.url && media.url !== card ? `${media.url} 2400w` : null,
-  ].filter(Boolean);
   return {
     url,
     alt: media.alt || "",
     caption,
     width: media.width,
     height: media.height,
-    srcSet: sources.length > 1 ? sources.join(", ") : undefined,
   };
 }

@@ -29,7 +29,11 @@ export function isAudioFile(mimeType?: string | null, filename?: string | null) 
   return AUDIO_FILE.test(filename || "");
 }
 
-export function mediaUrl(media: MediaLike | null | undefined, size: "card" | "thumbnail" = "card") {
+export function mediaUrl(media: MediaLike | null | undefined, size?: "card" | "thumbnail") {
   if (!media) return null;
-  return media.sizes?.[size]?.url || media.url || null;
+  const original = media.url || null;
+  const sized = size ? media.sizes?.[size]?.url : null;
+  // The original is the file that was actually stored. A resized copy can be
+  // recorded in the document and still come back empty, so it is only a fallback.
+  return original || sized || media.sizes?.card?.url || media.sizes?.thumbnail?.url || null;
 }
