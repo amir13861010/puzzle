@@ -29,8 +29,6 @@ type HandlerArgs = {
   params?: { filename?: string; clientUploadContext?: unknown };
 };
 
-type MediaFileHandler = (req: unknown, args: HandlerArgs) => Promise<Response | null | undefined> | Response | null | undefined;
-
 type Finder = {
   payload?: {
     find: (args: {
@@ -68,9 +66,10 @@ async function mediaDoc(req: unknown, filename: string, doc: MediaDoc | null | u
   return found.docs?.[0] ?? null;
 }
 
-export function withOriginalFallback<T extends MediaFileHandler>(handler: T): T {
-  return (async (req, args) => {
-    const response = await handler(req, args);
+export function withOriginalFallback<T>(handler: T): T {
+  const run = handler as (req: Finder, args: HandlerArgs) => Promise<Response | null | undefined>;
+  const wrapped = async (req: Finder, args: HandlerArgs) => {
+    const response = await run(req, args);
     if (!(response instanceof Response)) return response;
     const filename = args?.params?.filename;
     // Image processing downloads the original through this same handler.
@@ -82,12 +81,13 @@ export function withOriginalFallback<T extends MediaFileHandler>(handler: T): T 
     const fallback = derivativeFilename(doc, filename);
     if (!fallback) return response;
     await response.body?.cancel().catch(() => undefined);
-    const derivative = await handler(req, {
+    const derivative = await run(req, {
       ...args,
       doc,
       params: { ...args.params, filename: fallback },
     });
     if (derivative instanceof Response && !emptyStoredImage(derivative, fallback)) return derivative;
     return response;
-  }) as T;
+  };
+  return wrapped as T;
 }
