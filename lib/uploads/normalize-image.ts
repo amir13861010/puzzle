@@ -47,7 +47,9 @@ export async function normalizeUploadedImage(file: UploadedFile) {
   file.mimetype = "image/webp";
   file.size = buffer.length;
   file.data = buffer;
-  delete file.clientUploadContext;
+  // The browser already stored this file. Dropping the client-upload receipt
+  // here makes storage upload `file.data`, which is still empty when the bytes
+  // only exist in the temp file, and that write replaces the original with 0 bytes.
   if (file.tempFilePath) {
     try {
       await writeFile(file.tempFilePath, buffer);

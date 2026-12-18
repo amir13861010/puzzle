@@ -31,6 +31,7 @@ import { Posts } from "./collections/Posts";
 import { PostCategories } from "./collections/PostCategories";
 import { seoPlugin } from "@payloadcms/plugin-seo";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
+import { withOriginalFallback } from "./lib/uploads/empty-original";
 import { Comments } from "./collections/Comments";
 import { CartShares } from "./collections/CartShares";
 import { NewsletterSubscribers } from "./collections/NewsletterSubscribers";
@@ -66,6 +67,22 @@ const mediaUploadProgressPlugin: Plugin = (config) => {
       path: "./components/admin/MediaUploadProgressProvider",
     });
   }
+  return config;
+};
+
+const repairEmptyOriginalPlugin: Plugin = (config) => {
+  config.collections = (config.collections || []).map((collection) => {
+    if (collection.slug !== "media" || !collection.upload || typeof collection.upload !== "object") return collection;
+    const handlers = collection.upload.handlers;
+    if (!Array.isArray(handlers)) return collection;
+    return {
+      ...collection,
+      upload: {
+        ...collection.upload,
+        handlers: handlers.map((handler) => withOriginalFallback(handler)),
+      },
+    };
+  });
   return config;
 };
 
@@ -163,6 +180,7 @@ plugins: [
     token: process.env.BLOB_READ_WRITE_TOKEN || "",
     clientUploads: true,
   }),
+  repairEmptyOriginalPlugin,
   mediaUploadProgressPlugin,
 ],
   editor: lexicalEditor({

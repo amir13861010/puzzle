@@ -1,6 +1,7 @@
 type MediaSize = {
   url?: string | null;
   width?: number | null;
+  filename?: string | null;
 };
 
 export type MediaLike = {
@@ -33,15 +34,31 @@ function fileRoute(filename: string) {
   return `/api/media/file/${encodeURIComponent(filename)}`;
 }
 
+function filenameOf(size?: MediaSize | null) {
+  if (size?.filename) return size.filename;
+  const url = size?.url;
+  if (!url) return null;
+  const name = url.split("?")[0]?.split("/").pop();
+  if (!name) return null;
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
+
+function variantFilename(media: MediaLike, size?: "card" | "thumbnail") {
+  if (isAudioFile(media.mimeType, media.filename)) return null;
+  if (size) return filenameOf(media.sizes?.[size]);
+  // Originals uploaded through the browser have been stored as empty files.
+  // The resized copies are the bytes that actually exist.
+  return filenameOf(media.sizes?.card) || filenameOf(media.sizes?.thumbnail);
+}
+
 export function mediaUrl(media: MediaLike | null | undefined, size?: "card" | "thumbnail") {
   if (!media) return null;
-  const original = media.url || null;
-  const sized = size ? media.sizes?.[size]?.url : null;
-  const direct = original || sized || media.sizes?.card?.url || media.sizes?.thumbnail?.url || null;
-  // A direct Blob address can miss the stored folder and show a blank frame.
-  // The media file route looks the file up and is the address the library uses.
-  if (media.filename && (!direct || direct.includes(".blob.vercel-storage.com"))) {
-    return fileRoute(media.filename);
-  }
-  return direct;
+  const variant = variantFilename(media, size);
+  if (variant) return fileRoute(variant);
+  if (media.filename) return fileRoute(media.filename);
+  return media.url || media.sizes?.card?.url || media.sizes?.thumbnail?.url || null;
 }

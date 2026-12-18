@@ -1,4 +1,5 @@
 import { APIError, type CollectionConfig } from "payload";
+import { commitClientUploadBytes } from "@/lib/uploads/commit-client-upload";
 import { normalizeUploadedImage } from "@/lib/uploads/normalize-image";
 
 const webp = (quality: number) => ({
@@ -65,6 +66,12 @@ export const Media: CollectionConfig = {
             throw new APIError("این عکس برای ذخیره خیلی بزرگ است. همان فایل را دوباره انتخاب کنید تا قبل از آپلود کوچک شود.", 400);
           }
         }
+      },
+    ],
+    beforeChange: [
+      async ({ data, req }) => {
+        await commitClientUploadBytes(req.file);
+        return data;
       },
     ],
   },
