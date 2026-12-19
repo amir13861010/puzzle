@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import ProductActions from "./ProductActions";
 import type { Metadata } from "next";
 import { getPayloadClient } from "@/lib/payload";
+import { getSeoSite, socialTags } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -21,7 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title,
     description,
     keywords: [product.name, "فروشگاه پازل", "خرید محصول", "مدیریت محصول"],
-    openGraph: { title, description, type: "website", images: meta?.image && typeof meta.image === "object" && meta.image.url ? [meta.image.url] : product.image_url ? [product.image_url] : undefined },
+    ...socialTags({
+      title,
+      description,
+      image: meta?.image && typeof meta.image === "object" && meta.image.url ? meta.image.url : product.image_url,
+      url: `/store/${id}`,
+      twitterHandle: (await getSeoSite()).twitterHandle,
+    }),
     alternates: { canonical: `/store/${id}` },
   };
 }

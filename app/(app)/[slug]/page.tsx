@@ -8,8 +8,9 @@ import ShareButton from "@/components/ShareButton";
 import BlogCover from "@/components/blog/BlogCover";
 import PostBody from "@/components/blog/PostBody";
 import ArticleAudio from "@/components/blog/ArticleAudio";
-import { asMedia, isAudioFile } from "@/lib/media";
+import { asMedia, isAudioFile, mediaUrl } from "@/lib/media";
 import { hydrateLexicalMedia, toSlide, type Slide } from "@/lib/lexical-media";
+import { absoluteUrl, getSeoSite, jsonLdScript, socialTags } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -49,13 +50,30 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = seo?.title?.trim() || post.title;
   const description = seo?.description?.trim() || post.excerpt?.trim() || `مطالعهٔ مقالهٔ ${post.title} در مجلهٔ پازل.`;
   const category = post.parentCategory && typeof post.parentCategory === "object" ? post.parentCategory.name : null;
-  const seoImage = seo?.image && typeof seo.image === "object" ? seo.image.url : null;
-  const image = seoImage || (post.coverImage && typeof post.coverImage === "object" ? post.coverImage.url : null);
+  const seoImage = seo?.image && typeof seo.image === "object" ? mediaUrl(asMedia(seo.image)) || seo.image.url : null;
+  const image = seoImage || mediaUrl(asMedia(post.coverImage)) || (post.coverImage && typeof post.coverImage === "object" ? post.coverImage.url : null);
+  const site = await getSeoSite();
+  const social = socialTags({
+    title,
+    description,
+    image,
+    url: `/${slug}`,
+    type: "article",
+    twitterHandle: site.twitterHandle,
+  });
   return {
     title,
     description,
     keywords: [post.title, category, "مدیریت محصول", "طراحی محصول", "پازل"].filter(Boolean) as string[],
-    openGraph: { title, description, type: "article", images: image ? [image] : undefined },
+    openGraph: {
+      ...social.openGraph,
+      type: "article",
+      publishedTime: post.publishedAt || post.createdAt,
+      modifiedTime: post.updatedAt,
+      authors: [site.siteName],
+      section: category || undefined,
+    },
+    twitter: social.twitter,
     alternates: { canonical: `/${slug}` },
   };
 }
@@ -74,6 +92,47 @@ export default async function BlogPostPage({
   const minutes = readingMinutes(content);
   const audio = asMedia(post.audio);
   const audioSrc = audio && isAudioFile(audio.mimeType, audio.filename) ? audio.url : null;
+  const site = await getSeoSite();
+  const seo = (post as unknown as { meta?: { title?: string; description?: string; image?: unknown } }).meta;
+  const headline = seo?.title?.trim() || post.title;
+  const description = seo?.description?.trim() || post.excerpt?.trim() || `مطالعهٔ مقالهٔ ${post.title} در مجلهٔ پازل.`;
+  const image =
+    mediaUrl(asMedia(seo?.image)) ||
+    mediaUrl(asMedia(post.coverImage)) ||
+    slides[0]?.url ||
+    "/og-image.jpg";
+  const pageUrl = absoluteUrl(site.siteUrl, `/${slug}`);
+  const imageUrl = absoluteUrl(site.siteUrl, image);
+  const articleLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline,
+    description,
+    image: imageUrl ? [imageUrl] : undefined,
+    datePublished: post.publishedAt || post.createdAt,
+    dateModified: post.updatedAt,
+    inLanguage: "fa-IR",
+    author: {
+      "@type": "Organization",
+      name: site.siteName,
+      url: site.siteUrl,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: site.siteName,
+      url: site.siteUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: absoluteUrl(site.siteUrl, "/og-image.jpg"),
+      },
+    },
+    mainEntityOfPage: pageUrl
+      ? {
+          "@type": "WebPage",
+          "@id": pageUrl,
+        }
+      : undefined,
+  };
 
   // استخراج اطلاعات دسته‌بندی
   const parentCategory =
@@ -90,6 +149,7 @@ export default async function BlogPostPage({
       className="bg-[#f5f5f5] text-black overflow-x-hidden selection:bg-[#c8ff00] selection:text-black min-h-screen relative font-sans"
       dir="rtl"
     >
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(articleLd) }} />
       {/* واترمارک بزرگ و کم‌رنگ پس‌زمینه */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
         <div

@@ -12,12 +12,27 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   } catch (error) {
     console.error("Failed to load SEO settings for robots.txt", error);
   }
+
+  const mediaAllow = ["/api/media/file/", "/api/media/file"];
+
   return {
-    rules: {
-      userAgent: "*",
-      allow: allowIndexing ? ["/", "/api/media/file/"] : undefined,
-      disallow: ["/admin/", "/api/", "/checkout/"],
-    },
+    rules: allowIndexing
+      ? [
+          {
+            userAgent: "*",
+            allow: ["/", ...mediaAllow],
+            disallow: ["/admin/", "/api/", "/checkout/"],
+          },
+          {
+            userAgent: ["Googlebot-Image", "msnbot-media"],
+            allow: ["/", ...mediaAllow],
+            disallow: ["/admin/", "/checkout/"],
+          },
+        ]
+      : {
+          userAgent: "*",
+          disallow: ["/admin/", "/api/", "/checkout/"],
+        },
     sitemap: `${siteUrl.replace(/\/$/, "")}/sitemap.xml`,
   };
 }

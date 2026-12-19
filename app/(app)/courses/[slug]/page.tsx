@@ -7,6 +7,7 @@ import CourseActions from "./CourseActions";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import type { Metadata } from "next";
 import { getPayloadClient } from "@/lib/payload";
+import { getSeoSite, socialTags } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -23,7 +24,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description,
     keywords: [course.title_fa, course.title_en, course.topic, course.teacher_name, "دوره مدیریت محصول", "پازل"].filter(Boolean) as string[],
-    openGraph: { title, description, type: "website", images: meta?.image && typeof meta.image === "object" && meta.image.url ? [meta.image.url] : undefined },
+    ...socialTags({
+      title,
+      description,
+      image: meta?.image && typeof meta.image === "object" ? meta.image.url : undefined,
+      url: `/courses/${slug}`,
+      twitterHandle: (await getSeoSite()).twitterHandle,
+    }),
     alternates: { canonical: `/courses/${slug}` },
   };
 }
