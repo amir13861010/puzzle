@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/og-image.svg" }];
+  },
 };
 
 export default withPayload(nextConfig, { devBundleServerPackages: false });

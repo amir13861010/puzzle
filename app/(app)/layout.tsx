@@ -132,9 +132,9 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
     icons: {
-      icon: [{ url: "/favicon.ico", type: "image/x-icon" }],
-      shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
-      apple: [{ url: "/favicon.ico" }],
+      icon: [{ url: "/og-image.svg", type: "image/svg+xml", sizes: "any" }],
+      shortcut: [{ url: "/og-image.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/og-image.svg" }],
     },
   };
 }
