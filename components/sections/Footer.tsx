@@ -3,7 +3,7 @@ import NewsletterForm from "@/components/NewsletterForm";
 export default function Footer() {
   return (
     <footer
-      className="relative bg-black text-white overflow-hidden pt-24 md:pt-36"
+      className="relative bg-black text-white overflow-hidden pt-24 pb-32 md:pt-36 lg:pb-0"
       dir="rtl"
     >
       {/* واترمارک */}

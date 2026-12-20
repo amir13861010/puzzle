@@ -63,7 +63,7 @@ export default function HeroSection() {
         </div>
       </div>
 
-      <div className="absolute bottom-6 md:bottom-12 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 md:gap-3 text-white/60">
+      <div className="absolute bottom-36 md:bottom-12 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 md:gap-3 text-white/60 lg:bottom-12">
         <span
           className="text-[10px] tracking-[0.3em] md:tracking-[0.4em] uppercase font-mono"
           style={{ fontFamily: "var(--font-mono)" }}

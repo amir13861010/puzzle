@@ -9,7 +9,6 @@ import { useCart } from "@/lib/cart";
 import CartSheet from "@/components/CartSheet";
 
 export default function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [blogMegaOpen, setBlogMegaOpen] = useState(false);
@@ -200,37 +199,10 @@ export default function Header() {
             </a>
           </div>
 
-          {/* بلوک ۶: همبرگر موبایل */}
-          <button
-            type="button"
-            aria-label="منو"
-            onClick={() => setMobileOpen(true)}
-            className="lg:hidden bg-neutral-100 text-black px-3.5 flex items-center shrink-0 hover:bg-black hover:text-white transition-colors"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <line x1="4" x2="20" y1="12" y2="12" />
-              <line x1="4" x2="20" y1="6" y2="6" />
-              <line x1="4" x2="20" y1="18" y2="18" />
-            </svg>
-          </button>
         </div>
       </header>
 
-      {/* منوی موبایل */}
-      <MobileMenu
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        blogCategories={blogCategories}
-      />
+      <MobileMenu blogCategories={blogCategories} />
 
       {/* Sheet سبد خرید */}
       <CartSheet open={cartOpen} onClose={() => setCartOpen(false)} />
