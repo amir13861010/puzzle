@@ -102,9 +102,12 @@ export async function generateMetadata(): Promise<Metadata> {
     publisher: "Puzzle Club",
     applicationName: siteName,
     alternates: { canonical: String(settings.canonicalUrl || "/") },
-    verification: settings.googleSiteVerification
-      ? { google: String(settings.googleSiteVerification) }
-      : undefined,
+    verification: {
+      ...(settings.googleSiteVerification
+        ? { google: String(settings.googleSiteVerification) }
+        : {}),
+      yandex: "25dd0da7a93fe5af",
+    },
     openGraph: {
       type: "website",
       locale: "fa_IR",
