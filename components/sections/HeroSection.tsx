@@ -42,25 +42,26 @@ export default function HeroSection() {
           <div className="w-8 md:w-12 h-px bg-white/30" />
         </div>
 
-        <h1
-          className="text-white text-[26vw] sm:text-[24vw] md:text-[20vw] lg:text-[18vw] leading-[0.85] font-black tracking-tighter select-none relative"
-          style={{
-            fontFamily: "var(--font-doran)",
-            transform: "rotate(-2deg)",
-          }}
-        >
-          پازل
+        <h1 className="select-none relative">
+          <span
+            className="block text-white text-[26vw] sm:text-[24vw] md:text-[20vw] lg:text-[18vw] leading-[0.85] font-black tracking-tighter"
+            style={{
+              fontFamily: "var(--font-doran)",
+              transform: "rotate(-2deg)",
+            }}
+          >
+            پازل
+          </span>
+          <span
+            className="block text-white text-lg sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black mt-8 md:mt-20 lg:mt-24 leading-tight md:whitespace-nowrap"
+            style={{
+              fontFamily: "var(--font-doran)",
+              transform: "rotate(1deg)",
+            }}
+          >
+            باشگاه مدیران محصول جوان
+          </span>
         </h1>
-
-        <div
-          className="text-white text-lg sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-black mt-8 md:mt-20 lg:mt-24 leading-tight md:whitespace-nowrap"
-          style={{
-            fontFamily: "var(--font-doran)",
-            transform: "rotate(1deg)",
-          }}
-        >
-          باشگاه مدیران محصول جوان 
-        </div>
       </div>
 
       <div className="absolute bottom-36 md:bottom-12 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 md:gap-3 text-white/60 lg:bottom-12">

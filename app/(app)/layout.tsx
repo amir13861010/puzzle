@@ -13,6 +13,7 @@ import ConditionalHeader from "@/components/ConditionalHeader";
 import Footer from "@/components/sections/Footer";
 import SupportButton from "@/components/SupportButton";
 import MetricsBeacon from "@/components/MetricsBeacon";
+import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
 import "../globals.css";
 
 const doran = localFont({
@@ -175,6 +176,10 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans bg-black">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd()) }}
+        />
         <ConditionalHeader />
         {children}
         <Footer />

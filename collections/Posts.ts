@@ -82,7 +82,7 @@ export const Posts: CollectionConfig = {
                 ],
               },
               admin: {
-                description: "اختیاری. m4a، mp3، wav یا ogg. این فایل آخر مقاله برای شنونده نمایش داده می‌شود.",
+                description: "اختیاری. m4a، mp3، wav یا ogg. این فایل ابتدای متن مقاله برای شنونده نمایش داده می‌شود.",
               },
               validate: async (value: unknown, { req }: { req: PayloadRequest }) => {
                 if (!value) return true;

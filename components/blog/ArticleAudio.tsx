@@ -52,7 +52,7 @@ export default function ArticleAudio({ src, title }: ArticleAudioProps) {
   }
 
   return (
-    <section className="relative mt-14 border-2 border-black bg-white shadow-[6px_6px_0px_#000]" dir="rtl">
+    <section className="relative mb-10 md:mb-12 border-2 border-black bg-white shadow-[6px_6px_0px_#000]" dir="rtl">
       <div className="flex items-stretch">
         <button
           type="button"

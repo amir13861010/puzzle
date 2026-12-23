@@ -3,6 +3,24 @@ import { getPayloadClient } from "@/lib/payload";
 
 export const DEFAULT_SITE_URL = "https://www.puzzleio.ir";
 export const DEFAULT_SITE_NAME = "پازل";
+export const ORGANIZATION_NAME = "پازل | باشگاه مدیران محصول جوان";
+export const INSTAGRAM_URL = "https://www.instagram.com/puzzle_io/";
+export const LINKEDIN_URL = "https://www.linkedin.com/company/%D9%BE%D8%A7%D8%B2%D9%84/";
+
+export function organizationJsonLd(siteUrl = DEFAULT_SITE_URL) {
+  const url = siteUrl.replace(/\/$/, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name: ORGANIZATION_NAME,
+    alternateName: ["پازل", "باشگاه مدیران محصول جوان", "Puzzle Club"],
+    url,
+    logo: `${url}/og-image.jpg`,
+    description:
+      "جامعه‌ای غیررسمی، منتقد و رو به رشد برای مدیران محصول، دیزاینرها و سازندگان جسور.",
+    sameAs: [INSTAGRAM_URL, LINKEDIN_URL],
+  };
+}
 
 export type SeoSite = {
   siteName: string;

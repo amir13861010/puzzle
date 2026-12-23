@@ -253,6 +253,8 @@ export default async function BlogPostPage({
 
           {/* بدنه و متن اصلی مقاله */}
           <div className="max-w-3xl mx-auto">
+            {audioSrc && <ArticleAudio src={audioSrc} title={post.audioTitle} />}
+
             {content && (
               <div
                 className="payload-richtext text-base md:text-lg leading-[2.3] text-neutral-800 space-y-8 font-light"
@@ -261,8 +263,6 @@ export default async function BlogPostPage({
                 <PostBody content={content} />
               </div>
             )}
-
-            {audioSrc && <ArticleAudio src={audioSrc} title={post.audioTitle} />}
 
             {/* نوار تعامل و اطلاعات پایان متن */}
             <div className="mt-16 pt-8 border-t-2 border-black flex flex-wrap items-center justify-between gap-4 font-mono text-xs font-bold">
