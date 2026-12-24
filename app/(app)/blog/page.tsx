@@ -74,29 +74,43 @@ export default async function BlogIndexPage() {
               {posts.map((post) => {
                 const image = mediaUrl(asMedia(post.coverImage));
                 return (
-                  <Link key={post.id} href={`/${post.slug}`} className="group border-2 border-black bg-white shadow-[6px_6px_0px_#000] transition-transform hover:translate-x-1 hover:translate-y-1 hover:shadow-none">
-                    <div className="aspect-[16/10] overflow-hidden border-b-2 border-black bg-neutral-100">
+                  <Link
+                    key={post.id}
+                    href={`/${post.slug}`}
+                    className="group flex h-full flex-col border-2 border-black bg-white shadow-[6px_6px_0px_#000] transition-transform hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden border-b-2 border-black bg-black">
                       {image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={image} alt="" className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:grayscale-0" />
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={image}
+                            alt=""
+                            aria-hidden="true"
+                            className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl grayscale transition-all duration-500 group-hover:grayscale-0"
+                          />
+                          <div className="absolute inset-0 bg-black/25" />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={image}
+                            alt={post.title}
+                            className="absolute inset-0 z-10 h-full w-full object-contain grayscale transition-all duration-500 group-hover:grayscale-0"
+                          />
+                        </>
                       ) : (
-                        <div className="grid h-full place-items-center font-mono text-xs text-black/30">NO COVER</div>
+                        <div className="grid h-full place-items-center font-mono text-xs text-white/40">NO COVER</div>
                       )}
                     </div>
-                    <div className="p-5">
-                      {post.publishedAt && (
-                        <p className="mb-3 font-mono text-[11px] font-bold text-neutral-500">
-                          {new Date(post.publishedAt).toLocaleDateString("fa-IR")}
-                        </p>
-                      )}
-                      <h2 className="text-2xl font-black leading-snug" style={{ fontFamily: "var(--font-doran)" }}>
+                    <div className="flex flex-1 flex-col p-5">
+                      <p className="mb-3 min-h-[1.1rem] font-mono text-[11px] font-bold text-neutral-500">
+                        {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString("fa-IR") : "\u00a0"}
+                      </p>
+                      <h2 className="line-clamp-2 h-[4.25rem] text-2xl font-black leading-snug" style={{ fontFamily: "var(--font-doran)" }}>
                         {post.title}
                       </h2>
-                      {post.excerpt && (
-                        <p className="mt-3 line-clamp-3 text-sm leading-7 text-neutral-700" style={{ fontFamily: "var(--font-doran)" }}>
-                          {post.excerpt}
-                        </p>
-                      )}
+                      <p className="mt-3 line-clamp-3 h-[5.25rem] text-sm leading-7 text-neutral-700" style={{ fontFamily: "var(--font-doran)" }}>
+                        {post.excerpt || "\u00a0"}
+                      </p>
                     </div>
                   </Link>
                 );

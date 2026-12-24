@@ -525,7 +525,7 @@ export interface Post {
     [k: string]: unknown;
   };
   /**
-   * اختیاری. m4a، mp3، wav یا ogg. این فایل آخر مقاله برای شنونده نمایش داده می‌شود.
+   * اختیاری. m4a، mp3، wav یا ogg. این فایل ابتدای متن مقاله برای شنونده نمایش داده می‌شود.
    */
   audio?: (string | null) | Media;
   /**

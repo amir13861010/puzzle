@@ -8,17 +8,25 @@ function clientIp(request: NextRequest) {
   return forwarded.split(",")[0]?.trim().slice(0, 64) || "0.0.0.0";
 }
 
+const BODY_PEEK_LIMIT = 8_000;
+
 async function peekBody(request: NextRequest) {
   if (request.method === "GET" || request.method === "HEAD" || request.method === "OPTIONS") return "";
-  const reader = request.clone().body?.getReader();
-  if (!reader) return "";
+
+  const contentType = (request.headers.get("content-type") || "").toLowerCase();
+  if (contentType.includes("multipart/form-data")) return "";
+
+  // Edge streams bodies in ~64KiB chunks. Cloning and then cancelling after the
+  // first chunk hangs middleware until Vercel returns MIDDLEWARE_INVOCATION_TIMEOUT.
+  const lengthHeader = request.headers.get("content-length");
+  const length = lengthHeader == null ? Number.NaN : Number(lengthHeader);
+  if (!Number.isFinite(length) || length <= 0 || length > BODY_PEEK_LIMIT) return "";
+
   try {
-    const { value } = await reader.read();
-    return value ? new TextDecoder().decode(value).slice(0, 8000) : "";
+    const text = await request.clone().text();
+    return text.slice(0, BODY_PEEK_LIMIT);
   } catch {
     return "";
-  } finally {
-    await reader.cancel().catch(() => undefined);
   }
 }
 

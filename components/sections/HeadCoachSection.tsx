@@ -14,6 +14,10 @@ export default function HeadCoachSection({
   coach: HeadCoachItem | null;
 }) {
   if (!coach || !coach.title) return null;
+  const title =
+    coach.title.trim() === "سرمربی باشگاه"
+      ? "سرمربی باشگاه مدیران محصول جوان"
+      : coach.title;
 
   return (
     <section
@@ -50,7 +54,7 @@ export default function HeadCoachSection({
                 fontSize: "clamp(1.5rem, 2.2vw, 2.25rem)",
               }}
             >
-              {coach.title}
+              {title}
             </h2>
 
             {/* نام + سِمت */}
@@ -111,7 +115,7 @@ export default function HeadCoachSection({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={coach.image_url}
-                    alt={coach.alt || coach.title}
+                    alt={coach.alt || title}
                     className="w-full h-full object-cover grayscale contrast-105"
                   />
                 ) : (
