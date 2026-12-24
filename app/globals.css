@@ -237,6 +237,11 @@
   line-height: 1.3;
 }
 
+.payload-richtext h2,
+.payload-richtext h3 {
+  scroll-margin-top: 6rem;
+}
+
 .payload-richtext h2 { font-size: 1.75rem; }
 .payload-richtext h3 { font-size: 1.5rem; }
 
