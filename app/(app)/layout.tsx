@@ -13,6 +13,7 @@ import ConditionalHeader from "@/components/ConditionalHeader";
 import Footer from "@/components/sections/Footer";
 import SupportButton from "@/components/SupportButton";
 import MetricsBeacon from "@/components/MetricsBeacon";
+import { getBlogCategories } from "@/lib/blog-categories";
 import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
 import "../globals.css";
 
@@ -145,11 +146,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const GA_ID = "G-EYHG60JB3K";
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const blogCategories = await getBlogCategories().catch((error) => {
+    console.error("Failed to load blog categories", error);
+    return [];
+  });
+
   return (
     <html
       lang="fa"
@@ -180,7 +186,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd()) }}
         />
-        <ConditionalHeader />
+        <ConditionalHeader blogCategories={blogCategories} />
         {children}
         <Footer />
         <SupportButton />

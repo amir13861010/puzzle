@@ -8,11 +8,15 @@ import BlogMegaMenu, { type BlogCategory } from "@/components/BlogMegaMenu";
 import { useCart } from "@/lib/cart";
 import CartSheet from "@/components/CartSheet";
 
-export default function Header() {
+export default function Header({
+  blogCategories: initialBlogCategories,
+}: {
+  blogCategories: BlogCategory[];
+}) {
   const [cartOpen, setCartOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [blogMegaOpen, setBlogMegaOpen] = useState(false);
-  const [blogCategories, setBlogCategories] = useState<BlogCategory[]>([]);
+  const [blogCategories, setBlogCategories] = useState(initialBlogCategories);
   const blogMenuRef = useRef<HTMLDivElement>(null);
 
   const totalItems = useCart((s) => s.totalItems);
@@ -22,11 +26,17 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
+    setBlogCategories(initialBlogCategories);
+  }, [initialBlogCategories]);
+
+  useEffect(() => {
+    if (initialBlogCategories.length > 0) return;
+
     fetch("/api/blog-categories")
       .then((res) => res.json())
       .then((data) => setBlogCategories(data.categories || []))
       .catch(() => setBlogCategories([]));
-  }, []);
+  }, [initialBlogCategories.length]);
 
   useEffect(() => {
     function closeBlogMenuOnOutsideClick(event: PointerEvent) {

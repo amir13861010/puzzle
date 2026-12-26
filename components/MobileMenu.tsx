@@ -89,22 +89,27 @@ export default function MobileMenu({
 
   return (
     <>
-      {blogOpen && (
-        <>
-          <button
-            type="button"
-            aria-label="بستن منوی بلاگ"
-            onClick={() => setBlogOpen(false)}
-            className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[3px] lg:hidden"
-          />
-          <section
-            id="mobile-blog-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="mobile-blog-title"
-            dir="rtl"
-            className="fixed bottom-[calc(5.65rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[70] flex max-h-[calc(100dvh-8rem)] w-[calc(100%-1rem)] max-w-[26rem] -translate-x-1/2 flex-col overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#10120f]/95 text-white shadow-[0_24px_70px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl lg:hidden"
-          >
+      <button
+        type="button"
+        aria-label="بستن منوی بلاگ"
+        tabIndex={blogOpen ? 0 : -1}
+        onClick={() => setBlogOpen(false)}
+        className={`fixed inset-0 z-50 bg-black/55 transition-opacity duration-150 lg:hidden motion-reduce:transition-none ${
+          blogOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+      <section
+        id="mobile-blog-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mobile-blog-title"
+        aria-hidden={!blogOpen}
+        inert={!blogOpen}
+        dir="rtl"
+        className={`fixed bottom-[calc(6.45rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[70] flex max-h-[calc(100dvh-8.8rem)] w-[calc(100%-1rem)] max-w-[26rem] -translate-x-1/2 flex-col overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#10120f] text-white shadow-[0_24px_70px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.12)] transition-[opacity,transform] duration-100 ease-out lg:hidden motion-reduce:transition-none ${
+          blogOpen ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"
+        }`}
+      >
             <header className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4">
               <div>
                 <p className="mb-1 font-mono text-[9px] font-bold tracking-[0.22em] text-[#c8ff00]/75" dir="ltr">
@@ -184,9 +189,7 @@ export default function MobileMenu({
                 </div>
               )}
             </div>
-          </section>
-        </>
-      )}
+      </section>
 
       <nav
         className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[80] w-[calc(100%-1.25rem)] max-w-[26rem] -translate-x-1/2 lg:hidden"
@@ -205,7 +208,7 @@ export default function MobileMenu({
                 const blogTab = tab.href === "/blog";
                 const selected = active || (blogTab && blogOpen);
                 const Icon = tab.icon;
-                const className = `relative flex min-h-[3.7rem] touch-manipulation flex-col items-center justify-center gap-1 rounded-[1.1rem] border px-1 text-[0.68rem] font-extrabold leading-none tracking-tight transition-[background-color,color,transform,box-shadow] duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8ff00] motion-reduce:transition-none ${
+                const className = `relative flex min-h-[4.45rem] touch-manipulation flex-col items-center justify-center gap-2.5 rounded-[1.1rem] border px-1 pt-2 pb-1.5 text-[0.68rem] font-extrabold leading-none tracking-tight transition-[background-color,color,transform,box-shadow] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8ff00] motion-reduce:transition-none ${
                   selected
                     ? "-translate-y-1 border-[#efffa4] bg-[#c8ff00] text-[#111] shadow-[0_5px_0_#819d00,0_10px_18px_rgba(200,255,0,0.22),inset_0_1px_0_rgba(255,255,255,0.8),inset_0_-2px_0_rgba(76,100,0,0.2)] active:translate-y-0 active:shadow-[0_2px_0_#819d00,0_4px_8px_rgba(200,255,0,0.18),inset_0_1px_0_rgba(255,255,255,0.6)]"
                     : "border-white/[0.04] bg-gradient-to-b from-white/[0.055] to-white/[0.015] text-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_-2px_0_rgba(0,0,0,0.24)] hover:border-white/10 hover:from-white/[0.1] hover:text-white"
@@ -224,10 +227,10 @@ export default function MobileMenu({
                         {selected && (
                           <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-0 h-px bg-white" />
                         )}
-                        <span className="relative z-10 grid h-6 w-6 place-items-center">
+                        <span className="relative z-10 grid h-[1.2rem] w-[1.2rem] place-items-center">
                           <Icon aria-hidden="true" className="h-[1.2rem] w-[1.2rem]" strokeWidth={selected ? 2.5 : 1.9} />
                         </span>
-                        <span className="relative z-10 flex items-center gap-0.5 truncate">
+                        <span className="relative z-10 mt-0.5 flex items-center gap-0.5 truncate leading-none">
                           {tab.label}
                           <ChevronDown className={`h-3 w-3 transition-transform ${blogOpen ? "rotate-180" : ""}`} aria-hidden="true" />
                         </span>
@@ -237,10 +240,10 @@ export default function MobileMenu({
                         {active && (
                           <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-0 h-px bg-white" />
                         )}
-                        <span className="relative z-10 grid h-6 w-6 place-items-center">
+                        <span className="relative z-10 grid h-[1.2rem] w-[1.2rem] place-items-center">
                           <Icon aria-hidden="true" className="h-[1.2rem] w-[1.2rem]" strokeWidth={active ? 2.5 : 1.9} />
                         </span>
-                        <span className="relative z-10 truncate">{tab.label}</span>
+                        <span className="relative z-10 mt-0.5 truncate leading-none">{tab.label}</span>
                       </Link>
                     )}
                   </li>
