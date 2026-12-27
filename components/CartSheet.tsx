@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/sheet";
 import { Trash2, Minus, Plus, X, ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import { trackEvent } from "@/lib/analytics";
 import Link from "next/link";
 
 export default function CartSheet({
@@ -192,8 +193,20 @@ export default function CartSheet({
               {/* دکمه تسویه */}
               <Link
                 href="/checkout"
-                onClick={onClose}
-                className="group flex items-center justify-between w-full bg-black text-white hover:bg-[#c8ff00] hover:text-black px-5 py-4 transition-all border border-black"
+                onClick={() => {
+                  trackEvent("begin_checkout", {
+                    currency: "IRR",
+                    value: totalPrice(),
+                    items: items.map((item) => ({
+                      item_id: item.id,
+                      item_name: item.name,
+                      price: item.price,
+                      quantity: item.quantity,
+                    })),
+                  });
+                  onClose();
+                }}
+                className="group flex items-center justify-betwen w-full bg-black text-white hover:bg-[#c8ff00] hover:text-black px-5 py-4 transition-all border border-black"
               >
                 <span
                   className="text-sm md:text-base font-bold"

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
+import { faqPageJsonLd, jsonLdScript } from "@/lib/jsonld";
 
 const FAQ_ITEMS = [
   {
@@ -37,6 +39,7 @@ const FAQ_ITEMS = [
 
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const faqSchema = faqPageJsonLd(FAQ_ITEMS.map(({ q, a }) => ({ question: q, answer: a })));
 
   return (
     <section
@@ -44,6 +47,7 @@ export default function FAQ() {
       className="bg-[#f5f5f5] text-black relative overflow-hidden border-b-2 border-black py-16 md:py-24"
       dir="rtl"
     >
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
       {/* واترمارک‌های بزرگ پس‌زمینه */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
         <div
@@ -171,6 +175,7 @@ export default function FAQ() {
         href="https://t.me/puzzleio_ir"
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => trackEvent("contact_click", { method: "telegram_support", location: "faq" })}
         className="group inline-flex items-center gap-4 md:gap-6 border-2 border-black bg-white hover:bg-black hover:text-white px-8 md:px-12 py-4 md:py-5 transition-all shadow-[6px_6px_0px_#000] hover:shadow-none hover:translate-x-1.5 hover:translate-y-1.5"
       >
         <span
