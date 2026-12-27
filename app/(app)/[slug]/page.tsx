@@ -8,10 +8,11 @@ import ShareButton from "@/components/ShareButton";
 import BlogCover from "@/components/blog/BlogCover";
 import PostBody from "@/components/blog/PostBody";
 import ArticleAudio from "@/components/blog/ArticleAudio";
+import ArticleToc from "@/components/blog/ArticleToc";
 import { asMedia, isAudioFile, mediaUrl } from "@/lib/media";
 import { hydrateLexicalMedia, toSlide, type Slide } from "@/lib/lexical-media";
 import { absoluteUrl, faqPageJsonLd, getSeoSite, jsonLdScript, socialTags } from "@/lib/seo";
-import { extractArticleFaq } from "@/lib/article-headings";
+import { extractArticleFaq, planArticleHeadings } from "@/lib/article-headings";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -105,6 +106,8 @@ export default async function BlogPostPage({
   const pageUrl = absoluteUrl(site.siteUrl, `/${slug}`);
   const imageUrl = absoluteUrl(site.siteUrl, image);
   const faqItems = extractArticleFaq(content);
+  const { tocItems } = planArticleHeadings(content);
+  const showToc = tocItems.length >= 2;
   const parsedYear = new Date(post.publishedAt || post.createdAt || Date.now()).getFullYear();
   const issueYear = Number.isFinite(parsedYear) ? parsedYear : 2026;
   const articleLd = {
@@ -150,7 +153,7 @@ export default async function BlogPostPage({
 
   return (
     <main
-      className="bg-[#f5f5f5] text-black overflow-x-hidden selection:bg-[#c8ff00] selection:text-black min-h-screen relative font-sans"
+      className="bg-[#f5f5f5] text-black overflow-x-clip selection:bg-[#c8ff00] selection:text-black min-h-screen relative font-sans"
       dir="rtl"
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(articleLd) }} />
@@ -258,46 +261,62 @@ export default async function BlogPostPage({
 
           <BlogCover slides={slides} />
 
-          {/* بدنه و متن اصلی مقاله */}
-          <div className="max-w-3xl mx-auto">
-            {audioSrc && <ArticleAudio src={audioSrc} title={post.audioTitle} />}
-
-            {content && (
-              <div
-                className="payload-richtext text-base md:text-lg leading-[2.3] text-neutral-800 space-y-8 font-light"
-                style={{ fontFamily: "var(--font-doran)" }}
-              >
-                <PostBody content={content} />
-              </div>
+          {/* بدنه مقاله + فهرست موضوعات استیکی */}
+          <div
+            className={
+              showToc
+                ? "grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)] gap-6 lg:gap-12 items-start"
+                : "max-w-3xl mx-auto"
+            }
+          >
+            {showToc && (
+              <aside className="sticky top-[64px] z-30 lg:top-24 lg:z-10 min-w-0">
+                <ArticleToc items={tocItems} />
+              </aside>
             )}
 
-            {/* نوار تعامل و اطلاعات پایان متن */}
-            <div className="mt-16 pt-8 border-t-2 border-black flex flex-wrap items-center justify-between gap-4 font-mono text-xs font-bold">
-              <div className="flex items-center gap-3">
-                <span className="uppercase text-neutral-500">ACTION:</span>
-                <ShareButton title={post.title} text={post.excerpt || ""} />
+            <div className={showToc ? "min-w-0 max-w-3xl w-full" : "min-w-0"}>
+              {audioSrc && <ArticleAudio src={audioSrc} title={post.audioTitle} />}
+
+              {content && (
+                <div
+                  className="payload-richtext text-base md:text-lg leading-[2.3] text-neutral-800 space-y-8 font-light"
+                  style={{ fontFamily: "var(--font-doran)" }}
+                >
+                  <PostBody content={content} hideInlineToc={showToc} />
+                </div>
+              )}
+
+              {/* نوار تعامل و اطلاعات پایان متن */}
+              <div className="mt-16 pt-8 border-t-2 border-black flex flex-wrap items-center justify-between gap-4 font-mono text-xs font-bold">
+                <div className="flex items-center gap-3">
+                  <span className="uppercase text-neutral-500">ACTION:</span>
+                  <ShareButton title={post.title} text={post.excerpt || ""} />
+                </div>
+
+                <div className="font-mono text-neutral-500 uppercase tracking-widest text-[11px]">
+                  END OF DISPATCH // PUZZLE CLUB
+                </div>
               </div>
 
-              <div className="font-mono text-neutral-500 uppercase tracking-widest text-[11px]">
-                END OF DISPATCH // PUZZLE CLUB
+              {/* دکمه بازگشت */}
+              <div className="mt-12">
+                <Link
+                  href="/"
+                  className="group inline-flex items-center gap-3 border-2 border-black bg-white hover:bg-black hover:text-white px-8 py-4 transition-all shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1"
+                  style={{ fontFamily: "var(--font-doran)" }}
+                >
+                  <ArrowRight className="w-5 h-5 transition-transform group-hover:-translate-x-1 text-[#c8ff00]" />
+                  <span className="text-base font-black">
+                    بازگشت به صفحه اصلی ❋
+                  </span>
+                </Link>
               </div>
             </div>
+          </div>
 
-            {/* دکمه بازگشت */}
-            <div className="mt-12">
-              <Link
-                href="/"
-                className="group inline-flex items-center gap-3 border-2 border-black bg-white hover:bg-black hover:text-white px-8 py-4 transition-all shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-1 hover:translate-y-1"
-                style={{ fontFamily: "var(--font-doran)" }}
-              >
-                <ArrowRight className="w-5 h-5 transition-transform group-hover:-translate-x-1 text-[#c8ff00]" />
-                <span className="text-base font-black">
-                  بازگشت به صفحه اصلی ❋
-                </span>
-              </Link>
-            </div>
-
-            {/* کامنت‌ها */}
+          {/* کامنت‌ها */}
+          <div className="max-w-3xl mx-auto">
             <BlogComments postId={post.id} />
           </div>
         </div>

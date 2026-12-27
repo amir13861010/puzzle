@@ -57,23 +57,30 @@ function InlineUpload({ node }: { node: UploadNode }) {
 
 const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 
-function headingConverters(plan: ArticleHeadingPlan): JSXConvertersFunction {
+function headingConverters(plan: ArticleHeadingPlan, hideInlineToc: boolean): JSXConvertersFunction {
   return ({ defaultConverters }) => ({
     ...defaultConverters,
     heading: ({ node, nodesToJSX }) => {
+      if (hideInlineToc && plan.hiddenTocNodes.has(node)) return null;
       const children = nodesToJSX({ nodes: node.children });
       const tag = HEADING_TAGS.has(node.tag) ? node.tag : "h1";
       const id = plan.ids.get(node);
       if ((tag === "h2" || tag === "h3") && id) {
         const HeadingTag = tag;
         return (
-          <HeadingTag id={id} className="scroll-mt-24">
+          <HeadingTag id={id} className="scroll-mt-32 lg:scroll-mt-24">
             {children}
           </HeadingTag>
         );
       }
       const HeadingTag = tag as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
       return <HeadingTag>{children}</HeadingTag>;
+    },
+    list: (args) => {
+      if (hideInlineToc && plan.hiddenTocNodes.has(args.node)) return null;
+      const defaultList = defaultConverters.list;
+      if (typeof defaultList === "function") return defaultList(args);
+      return defaultList ?? null;
     },
     listitem: (args) => {
       const defaultListItem = defaultConverters.listitem;
@@ -140,8 +147,17 @@ function headingConverters(plan: ArticleHeadingPlan): JSXConvertersFunction {
   });
 }
 
-export default function PostBody({ content }: { content: Parameters<typeof RichText>[0]["data"] }) {
+export default function PostBody({
+  content,
+  hideInlineToc = false,
+}: {
+  content: Parameters<typeof RichText>[0]["data"];
+  hideInlineToc?: boolean;
+}) {
   const plan = useMemo(() => planArticleHeadings(content), [content]);
-  const converters = useMemo(() => headingConverters(plan), [plan]);
+  const converters = useMemo(
+    () => headingConverters(plan, hideInlineToc),
+    [plan, hideInlineToc],
+  );
   return <RichText converters={converters} data={content} />;
 }

@@ -239,7 +239,14 @@
 
 .payload-richtext h2,
 .payload-richtext h3 {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 8.5rem;
+}
+
+@media (min-width: 1024px) {
+  .payload-richtext h2,
+  .payload-richtext h3 {
+    scroll-margin-top: 6.5rem;
+  }
 }
 
 .payload-richtext h2 { font-size: 1.75rem; }
