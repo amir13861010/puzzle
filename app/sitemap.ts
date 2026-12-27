@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPayloadClient } from "@/lib/payload";
+import { canonicalCourseSlug } from "@/lib/courses";
 
 const SITE_URL = "https://www.puzzleio.ir";
 
@@ -80,7 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const coursePages = (courses.docs as SitemapDocument[])
       .filter((course) => course.slug)
       .map((course) => ({
-        url: `${SITE_URL}/courses/${encodeURIComponent(course.slug!)}`,
+        url: `${SITE_URL}/courses/${encodeURIComponent(canonicalCourseSlug(course.slug!))}`,
         lastModified: lastModified(course),
         changeFrequency: "weekly" as const,
         priority: 0.7,

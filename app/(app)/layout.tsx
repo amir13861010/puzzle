@@ -84,10 +84,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = String(settings.siteUrl || defaults.siteUrl);
   const ogTitle = String(settings.ogTitle || title);
   const ogDescription = String(settings.ogDescription || description);
-  const media = settings.ogImage && typeof settings.ogImage === "object"
-    ? (settings.ogImage as { url?: string }).url
+  const ogImageDoc = settings.ogImage && typeof settings.ogImage === "object"
+    ? (settings.ogImage as { url?: string; width?: number; height?: number })
     : undefined;
-  const image = media || "/og-image.svg";
+  const media = ogImageDoc?.url && !ogImageDoc.url.toLowerCase().endsWith(".svg")
+    ? ogImageDoc.url
+    : undefined;
+  const image = media || "/og-image.jpg";
+  const imageWidth = media ? ogImageDoc?.width : 2048;
+  const imageHeight = media ? ogImageDoc?.height : 2048;
   const keywords = String(settings.keywords || defaults.keywords)
     .split(/[,،]/)
     .map((keyword) => keyword.trim())
@@ -117,7 +122,14 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName,
       title: ogTitle,
       description: ogDescription,
-      images: [{ url: image, width: 1200, height: 630, alt: siteName }],
+      images: [
+        {
+          url: image,
+          ...(imageWidth ? { width: imageWidth } : {}),
+          ...(imageHeight ? { height: imageHeight } : {}),
+          alt: siteName,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
@@ -139,7 +151,7 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: {
       icon: [{ url: "/og-image.svg", type: "image/svg+xml", sizes: "any" }],
       shortcut: [{ url: "/og-image.svg", type: "image/svg+xml" }],
-      apple: [{ url: "/og-image.svg" }],
+      apple: [{ url: "/og-image.jpg" }],
     },
   };
 }
