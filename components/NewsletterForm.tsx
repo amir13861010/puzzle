@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function NewsletterForm() {
   const [message, setMessage] = useState("");
@@ -19,7 +20,10 @@ export default function NewsletterForm() {
       });
       const result = await response.json();
       setMessage(result.message || result.error);
-      if (response.ok) form.reset();
+      if (response.ok) {
+        trackEvent("sign_up", { method: "newsletter" });
+        form.reset();
+      }
     } catch {
       setMessage("ثبت ایمیل انجام نشد. دوباره تلاش کنید.");
     } finally {
