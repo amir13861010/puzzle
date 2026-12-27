@@ -1,6 +1,7 @@
 import { getPayloadClient } from "./payload";
 import { unstable_cache } from "next/cache";
 import type { SerializedEditorState } from "lexical";
+import { canonicalCourseSlug, courseSlugCandidates } from "./courses";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type CacheableQuery = (...args: any[]) => Promise<unknown>;
@@ -226,6 +227,7 @@ async function loadCourses(
   const courses = (result.docs as unknown as (Course & { image_media?: unknown })[])
     .map((course) => ({
       ...course,
+      slug: canonicalCourseSlug(course.slug),
       image: uploadedImageURL(course.image_media) ?? course.image,
       type: course.type ?? "puzzle",
     }))
@@ -239,9 +241,10 @@ async function loadCourses(
 
 async function loadCourse(slug: string): Promise<Course | null> {
   const payload = await getPayloadClient();
+  const candidates = courseSlugCandidates(slug);
   const result = await payload.find({
     collection: "courses",
-    where: { slug: { equals: slug } },
+    where: { slug: { in: candidates } },
     limit: 1,
   });
   const course = (result.docs[0] as unknown as (Course & {
@@ -253,6 +256,7 @@ async function loadCourse(slug: string): Promise<Course | null> {
   return course
     ? {
         ...course,
+        slug: canonicalCourseSlug(course.slug),
         image: uploadedImageURL(course.image_media) ?? course.image,
         instructors: course.instructors?.map((instructor) => {
           if (typeof instructor === "string") return instructor;
@@ -405,6 +409,7 @@ export const getProducts = cachePayloadQuery("products", loadProducts);
 export const getProduct = cachePayloadQuery("product", loadProduct);
 export const getCourses = cachePayloadQuery("courses", loadCourses);
 export const getCourse = cachePayloadQuery("course", loadCourse);
+export const getCourses = cachePayloadQuery("courses", loadCourses);
 export const getCategories = cachePayloadQuery("categories", loadCategories);
 export const getGallery = cachePayloadQuery("gallery", loadGallery);
 export const getGalleryByCategory = cachePayloadQuery("gallery-category", loadGalleryByCategory);
@@ -412,7 +417,6 @@ export const getCoaches = cachePayloadQuery("coaches", loadCoaches);
 export const getCoaching = cachePayloadQuery("coaching", loadCoaching);
 export const getTribute = cachePayloadQuery("tribute", loadTribute);
 export const getHeadCoach = cachePayloadQuery("head-coach", loadHeadCoach);
-export const getTestimonials = cachePayloadQuery("testimonials", loadTestimonials);
+export const getTestimonials = cachePayloadQuery("testimonials", loadTestionials);
 export const getPartners = cachePayloadQuery("partners", loadPartners);
-export const getSettings = cachePayloadQuery("settings", loadSettings);
-export const getSectionLayout = cachePayloadQuery("section-layout", loadSectionLayout);
+export const getSettings = cachePayloadQuery("section-layout", loadSectionLayout);

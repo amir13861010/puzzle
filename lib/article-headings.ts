@@ -2,7 +2,13 @@ type LexicalNode = {
   type?: string;
   tag?: string;
   text?: string;
+  fields?: { text?: string };
   children?: LexicalNode[];
+};
+
+export type ArticleFaqItem = {
+  question: string;
+  answer: string;
 };
 
 type HeadingTarget = {
@@ -62,6 +68,103 @@ function normalizeHeadingLabel(value: string): string {
 export function isArticleTocHeading(text: string): boolean {
   const label = normalizeHeadingLabel(text);
   return label.includes("در این راهنما") && /چه می.?خوانید/.test(label);
+}
+
+export function isArticleFaqHeading(text: string): boolean {
+  const label = normalizeHeadingLabel(text);
+  return (
+    label.includes("سوالات متداول") ||
+    label.includes("سوالهای متداول") ||
+    label.includes("پرسشهای متداول") ||
+    /\bfaq\b/i.test(label)
+  );
+}
+
+function faqNodeText(node: unknown): string {
+  if (!node || typeof node !== "object") return "";
+  const record = node as LexicalNode;
+  if (record.type === "linebreak") return "\n";
+  if (typeof record.text === "string") return record.text;
+  if (record.type === "block" && typeof record.fields?.text === "string") {
+    return record.fields.text;
+  }
+  if (!Array.isArray(record.children)) return "";
+  if (record.type === "list") {
+    return record.children
+      .map((child) => faqNodeText(child).trim())
+      .filter(Boolean)
+      .join("\n");
+  }
+  if (record.type === "table") {
+    return record.children
+      .map((row) =>
+        Array.isArray(row.children)
+          ? row.children
+              .map((cell) => faqNodeText(cell).trim())
+              .filter(Boolean)
+              .join(" | ")
+          : faqNodeText(row).trim(),
+      )
+      .filter(Boolean)
+      .join("\n");
+  }
+  return record.children.map(faqNodeText).join("");
+}
+
+function cleanFaqBlockText(value: string): string {
+  return value
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Extracts FAQ Q&A pairs from an article's FAQ H2 section (H3 questions + body answers). */
+export function extractArticleFaq(content: unknown): ArticleFaqItem[] {
+  const children = rootChildren(content);
+  const items: ArticleFaqItem[] = [];
+  let inFaq = false;
+  let currentQuestion = "";
+  let answerParts: string[] = [];
+
+  const flush = () => {
+    const question = currentQuestion.trim();
+    const answer = answerParts.join("\n").trim();
+    if (question && answer) {
+      items.push({ question, answer });
+    }
+    currentQuestion = "";
+    answerParts = [];
+  };
+
+  for (const node of children) {
+    if (node.type === "heading") {
+      const tag = HEADING_TAGS.has(node.tag || "") ? node.tag : "h1";
+      const text = cleanFaqBlockText(lexicalPlainText(node));
+      if (tag === "h2") {
+        if (inFaq) {
+          flush();
+          inFaq = false;
+        }
+        if (isArticleFaqHeading(text)) {
+          inFaq = true;
+        }
+        continue;
+      }
+      if (inFaq && tag === "h3") {
+        flush();
+        currentQuestion = text;
+        continue;
+      }
+    }
+
+    if (!inFaq || !currentQuestion) continue;
+    const text = cleanFaqBlockText(faqNodeText(node));
+    if (text) answerParts.push(text);
+  }
+
+  if (inFaq) flush();
+  return items;
 }
 
 function containsLink(node: LexicalNode): boolean {

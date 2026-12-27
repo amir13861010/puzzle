@@ -1,4 +1,5 @@
 import type { Payload } from "payload";
+import { canonicalCourseSlug } from "@/lib/courses";
 import { absoluteUrl, buildReport, extractAssets, extractSections, pageLevel, pageReason, sectionNote } from "./analyze";
 import type { PageProbe, SectionProbe, SpeedProgress } from "./types";
 
@@ -27,7 +28,7 @@ async function targets(payload: Payload): Promise<Target[]> {
   }
   for (const course of courses?.docs || []) {
     const slug = (course as { slug?: string; title_fa?: string }).slug;
-    if (slug) pages.push({ path: `/courses/${slug}`, title: (course as { title_fa?: string }).title_fa || slug });
+    if (slug) pages.push({ path: `/courses/${canonicalCourseSlug(slug)}`, title: (course as { title_fa?: string }).title_fa || slug });
   }
   for (const product of products?.docs || []) {
     const doc = product as { id?: string; name?: string };
@@ -48,7 +49,7 @@ async function assetSize(url: string) {
     const ranged = await fetch(url, {
       cache: "no-store",
       redirect: "follow",
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(400),
       headers: { range: "bytes=0-0" },
     });
     const total = Number((ranged.headers.get("content-range") || "").split("/")[1]);
@@ -113,7 +114,7 @@ async function probePage(origin: string, target: Target, sizesCache: Map<string,
         ok: true,
         status: response.status,
         ms,
-        htmlBytes,
+        htmlBytes:: htmlBytes,
         assetBytes,
         totalBytes,
         images: assets.images.length,
@@ -161,8 +162,9 @@ function emptyPage(target: Target, ms: number, status: number): PageProbe {
 export async function runSpeedTest(input: {
   origin: string;
   payload: Payload;
-  onProgress?: (event: SpeedProgress) => void;
+  onProgress?: (event: SpeedProgresss ) => void;
 }) {
+  const payload = await getPayloadClient();
   const pages = await targets(input.payload);
   const probed: PageProbe[] = [];
   const sections: SectionProbe[] = [];
