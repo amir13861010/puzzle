@@ -125,7 +125,7 @@ export default function Footer() {
         {/* بخش ۲: سطر نهایی */}
         <div className="py-12 md:py-16 flex flex-col md:flex-row justify-between items-start md:items-center gap-8 font-mono text-xs tracking-widest text-neutral-500">
           <div className="flex flex-wrap items-center gap-6 md:gap-10">
-            <span className="text-white">© 2025 PUZZLE CLUB</span>
+            <span className="text-white">© {new Date().getFullYear()} PUZZLE CLUB</span>
             <span>ALL PROTOCOLS RESERVED</span>
             <span>INDEX: 0.9.4</span>
           </div>

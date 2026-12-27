@@ -1,4 +1,5 @@
 import type { Payload } from "payload";
+import { canonicalCourseSlug } from "@/lib/courses";
 import { absoluteUrl, buildReport, extractAssets, extractSections, pageLevel, pageReason, sectionNote } from "./analyze";
 import type { PageProbe, SectionProbe, SpeedProgress } from "./types";
 
@@ -27,7 +28,7 @@ async function targets(payload: Payload): Promise<Target[]> {
   }
   for (const course of courses?.docs || []) {
     const slug = (course as { slug?: string; title_fa?: string }).slug;
-    if (slug) pages.push({ path: `/courses/${slug}`, title: (course as { title_fa?: string }).title_fa || slug });
+    if (slug) pages.push({ path: `/courses/${canonicalCourseSlug(slug)}`, title: (course as { title_fa?: string }).title_fa || slug });
   }
   for (const product of products?.docs || []) {
     const doc = product as { id?: string; name?: string };

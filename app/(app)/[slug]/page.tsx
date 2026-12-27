@@ -10,7 +10,8 @@ import PostBody from "@/components/blog/PostBody";
 import ArticleAudio from "@/components/blog/ArticleAudio";
 import { asMedia, isAudioFile, mediaUrl } from "@/lib/media";
 import { hydrateLexicalMedia, toSlide, type Slide } from "@/lib/lexical-media";
-import { absoluteUrl, getSeoSite, jsonLdScript, socialTags } from "@/lib/seo";
+import { absoluteUrl, faqPageJsonLd, getSeoSite, jsonLdScript, socialTags } from "@/lib/seo";
+import { extractArticleFaq } from "@/lib/article-headings";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -103,6 +104,9 @@ export default async function BlogPostPage({
     "/og-image.jpg";
   const pageUrl = absoluteUrl(site.siteUrl, `/${slug}`);
   const imageUrl = absoluteUrl(site.siteUrl, image);
+  const faqItems = extractArticleFaq(content);
+  const parsedYear = new Date(post.publishedAt || post.createdAt || Date.now()).getFullYear();
+  const issueYear = Number.isFinite(parsedYear) ? parsedYear : 2026;
   const articleLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -150,6 +154,9 @@ export default async function BlogPostPage({
       dir="rtl"
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(articleLd) }} />
+      {faqItems.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageJsonLd(faqItems)) }} />
+      )}
       {/* واترمارک بزرگ و کم‌رنگ پس‌زمینه */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
         <div
@@ -204,7 +211,7 @@ export default async function BlogPostPage({
 
             <div className="flex items-center gap-3 text-[11px]">
               <span className="hidden sm:inline">
-                VOL. 2025 // ISSUE #{post.id ? String(post.id).slice(-4) : "001"}
+                VOL. {issueYear} {"//"} ISSUE #{post.id ? String(post.id).slice(-4) : "001"}
               </span>
               <Asterisk className="w-3.5 h-3.5 animate-spin-slow" />
             </div>

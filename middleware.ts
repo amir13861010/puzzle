@@ -80,6 +80,15 @@ function withSafety(response: NextResponse) {
   return response;
 }
 
+const PERMANENT_REDIRECTS: Record<string, string> = {
+  "/&": "/",
+  "/$": "/",
+  "/events": "/#events",
+  "/product-manager-interview-questions": "/APM",
+  "/how-to-become-product-manager": "/product",
+  "/courses/bussines": "/courses/business",
+};
+
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const secret = process.env.PAYLOAD_SECRET || "";
   const logging = request.nextUrl.pathname === "/api/security/events" && secret && request.headers.get("x-puzzle-shield") === secret;
@@ -91,11 +100,15 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   } catch {
     pathname = request.nextUrl.pathname;
   }
-  if (pathname === "/&" || pathname === "/$") {
-    return withSafety(NextResponse.redirect(new URL("/", request.url), 301));
-  }
-  if (pathname === "/events") {
-    return withSafety(NextResponse.redirect(new URL("/#events", request.url), 301));
+  const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const redirectTarget =
+    PERMANENT_REDIRECTS[normalizedPath] ?? PERMANENT_REDIRECTS[normalizedPath.toLowerCase()];
+  if (redirectTarget) {
+    const destination = new URL(redirectTarget, request.url);
+    if (!redirectTarget.includes("#") && request.nextUrl.search) {
+      destination.search = request.nextUrl.search;
+    }
+    return withSafety(NextResponse.redirect(destination, 301));
   }
 
   const body = await peekBody(request);

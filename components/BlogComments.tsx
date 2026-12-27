@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, Check, AlertCircle, Send, MessageSquare } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 type Comment = {
   id: string;
@@ -63,6 +64,7 @@ export default function BlogComments({ postId }: { postId: string }) {
         return;
       }
 
+      trackEvent("comment_submit", { post_id: postId });
       setSuccessMsg(
         "کامنت شما ثبت شد و پس از تایید ادمین نمایش داده می‌شه ✅"
       );

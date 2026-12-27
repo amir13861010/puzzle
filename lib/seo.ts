@@ -59,9 +59,7 @@ export function absoluteUrl(siteUrl: string, path?: string | null) {
   }
 }
 
-export function jsonLdScript(data: unknown) {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
-}
+export { faqPageJsonLd, jsonLdScript, type FaqSchemaItem } from "./jsonld";
 
 export function socialTags({
   title,

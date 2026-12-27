@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ShoppingBag, Check, Minus, Plus } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import { trackEvent } from "@/lib/analytics";
 
 type Product = {
   id: string;
@@ -26,6 +27,19 @@ export default function ProductActions({ product }: { product: Product }) {
       },
       quantity
     );
+    trackEvent("add_to_cart", {
+      currency: "IRR",
+      value: product.price * quantity,
+      items: [
+        {
+          item_id: product.id,
+          item_name: product.name,
+          item_category: "product",
+          price: product.price,
+          quantity,
+        },
+      ],
+    });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   }

@@ -12,6 +12,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import { trackEvent } from "@/lib/analytics";
 import type { Settings } from "@/lib/settings";
 
 export function CheckoutClient({ settings }: { settings: Settings }) {
@@ -50,6 +51,17 @@ export function CheckoutClient({ settings }: { settings: Settings }) {
   }
 
   function saveCartAction(action: "copy" | "telegram" | "whatsapp") {
+    trackEvent("generate_lead", {
+      method: action,
+      currency: "IRR",
+      value: totalPrice(),
+      items: items.map((item) => ({
+        item_id: item.id,
+        item_name: item.name,
+        price: item.price,
+        quantity: item.quantity,
+      })),
+    });
     const screen = `${window.screen.width}x${window.screen.height}`;
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     void fetch("/api/cart-share", {

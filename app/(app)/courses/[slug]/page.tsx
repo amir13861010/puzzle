@@ -1,4 +1,3 @@
-
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCourse, getCourses, type Coach } from "@/lib/data";
@@ -8,6 +7,7 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 import type { Metadata } from "next";
 import { getPayloadClient } from "@/lib/payload";
 import { getSeoSite, socialTags } from "@/lib/seo";
+import { canonicalCourseSlug, courseSlugCandidates } from "@/lib/courses";
 
 export const revalidate = 60;
 
@@ -16,8 +16,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const course = await getCourse(slug);
   if (!course) return { title: "دوره پیدا نشد" };
   const payload = await getPayloadClient();
-  const result = await payload.find({ collection: "courses", where: { slug: { equals: slug } }, limit: 1 });
+  const result = await payload.find({ collection: "courses", where: { slug: { in: courseSlugCandidates(slug) } }, limit: 1 });
   const meta = (result.docs[0] as unknown as { meta?: { title?: string; description?: string; image?: { url?: string } | string } } | undefined)?.meta;
+  const canonicalSlug = canonicalCourseSlug(course.slug || slug);
   const title = meta?.title?.trim() || course.title_fa;
   const description = meta?.description?.trim() || course.description?.trim() || `اطلاعات و ثبت‌نام دورهٔ ${course.title_fa} در پازل.`;
   return {
@@ -28,10 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title,
       description,
       image: meta?.image && typeof meta.image === "object" ? meta.image.url : undefined,
-      url: `/courses/${slug}`,
+      url: `/courses/${canonicalSlug}`,
       twitterHandle: (await getSeoSite()).twitterHandle,
     }),
-    alternates: { canonical: `/courses/${slug}` },
+    alternates: { canonical: `/courses/${canonicalSlug}` },
   };
 }
 
@@ -46,7 +47,7 @@ export default async function CoursePage({
   if (!course) notFound();
 
   const allCourses = await getCourses();
-  const related = allCourses.filter((c) => c.slug !== slug).slice(0, 3);
+  const related = allCourses.filter((c) => c.slug !== course.slug).slice(0, 3);
 
   return (
     <main
