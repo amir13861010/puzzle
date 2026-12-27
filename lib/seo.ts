@@ -3,6 +3,7 @@ import { getPayloadClient } from "@/lib/payload";
 
 export const DEFAULT_SITE_URL = "https://www.puzzleio.ir";
 export const DEFAULT_SITE_NAME = "پازل";
+export const DEFAULT_OG_IMAGE = "/og-image.jpg";
 export const ORGANIZATION_NAME = "پازل | باشگاه مدیران محصول جوان";
 export const INSTAGRAM_URL = "https://www.instagram.com/puzzle_io/";
 export const LINKEDIN_URL = "https://www.linkedin.com/company/%D9%BE%D8%A7%D8%B2%D9%84/";
@@ -83,7 +84,7 @@ export function socialTags({
   type?: "website" | "article";
   twitterHandle?: string;
 }) {
-  const images = image ? [image] : undefined;
+  const images = [image?.trim() || DEFAULT_OG_IMAGE];
   return {
     openGraph: {
       title,
