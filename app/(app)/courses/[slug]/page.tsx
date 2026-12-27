@@ -1,4 +1,3 @@
-
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCourse, getCourses, type Coach } from "@/lib/data";
@@ -130,7 +129,11 @@ export default async function CoursePage({
               {course.description && (
                 <p
                   className="text-neutral-700 whitespace-pre-line max-w-xl mb-10 md:mb-14"
-                  style={{ fontFamily: "var(--font-doran)", fontSize: "clamp(0.95rem, 1.1vw, 1.1rem)", lineHeight: "2.1" }}
+                  style={{
+                    fontFamily: "var(--font-doran)",
+                    fontSize: "clamp(0.95rem, 1.1vw, 1.1rem)",
+                    lineHeight: "2.1",
+                  }}
                 >
                   {course.description}
                 </p>
@@ -144,7 +147,7 @@ export default async function CoursePage({
               <div className="relative">
                 <div className="relative aspect-[3/4] overflow-hidden bg-neutral-100 border border-black/10">
                   {course.image ? (
-                    // eslint-disable-next-line @next/next/no-img-elemment
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={course.image}
                       alt={course.title_fa}
@@ -221,7 +224,7 @@ export default async function CoursePage({
               </div>
               <span className="font-mono text-xs text-neutral-400">{course.curriculum.length} مرحله</span>
             </div>
-            <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <ol className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {course.curriculum.map((item, index) => (
                 <li key={item.id ?? `${item.title}-${index}`} className="relative overflow-hidden rounded-2xl border border-black/10 bg-white p-6 md:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
                   <span className="absolute top-5 left-5 font-mono text-4xl font-black text-black/[0.06]">{String(index + 1).padStart(2, "0")}</span>
