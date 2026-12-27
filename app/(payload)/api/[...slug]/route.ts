@@ -28,7 +28,7 @@ export async function HEAD(
     headers: request.headers,
   });
   const response = await getHandler(getRequest, context);
-  await response.body?.cancel().catch(() => undefined);
+  void response.body?.cancel().catch(() => undefined);
   return new Response(null, {
     status: response.status,
     statusText: response.statusText,
