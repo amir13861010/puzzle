@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProduct, getProducts, getCategories } from "@/lib/data";
-import { ChevronRight } from "lucide-react";
+import Breadcrumb from "@/components/Breadcrumb";
 import ProductActions from "./ProductActions";
 import type { Metadata } from "next";
 import { getPayloadClient } from "@/lib/payload";
@@ -52,7 +52,7 @@ export default async function ProductPage({
   }
 
   // محصولات مشابه
-  const allProducts = await getProducts();
+  const [allProducts, site] = await Promise.all([getProducts(), getSeoSite()]);
   const related = allProducts.filter((p) => p.id !== id).slice(0, 3);
 
   return (
@@ -73,20 +73,16 @@ export default async function ProductPage({
         </div>
 
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10">
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-[10px] font-mono tracking-[0.3em] uppercase text-neutral-400 mb-12 md:mb-16">
-            <Link href="/" className="hover:text-black transition-colors">
-              HOME
-            </Link>
-            <span>/</span>
-            <Link href="/store" className="hover:text-black transition-colors">
-              STORE
-            </Link>
-            <span>/</span>
-            <span className="text-black truncate max-w-[200px]">
-              {product.name}
-            </span>
-          </nav>
+          <Breadcrumb
+            items={[
+              { label: "خانه", href: "/" },
+              { label: "فروشگاه", href: "/store" },
+              { label: product.name, href: `/store/${id}` },
+            ]}
+            tone="light"
+            siteUrl={site.siteUrl}
+            className="mb-10 md:mb-14"
+          />
 
           {/* چیدمان: عکس چپ، متن راست */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-20 items-start">

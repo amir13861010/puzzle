@@ -9,6 +9,7 @@ import BlogCover from "@/components/blog/BlogCover";
 import PostBody from "@/components/blog/PostBody";
 import ArticleAudio from "@/components/blog/ArticleAudio";
 import ArticleToc from "@/components/blog/ArticleToc";
+import Breadcrumb from "@/components/Breadcrumb";
 import { asMedia, isAudioFile, mediaUrl } from "@/lib/media";
 import { hydrateLexicalMedia, toSlide, type Slide } from "@/lib/lexical-media";
 import { absoluteUrl, faqPageJsonLd, getSeoSite, jsonLdScript, socialTags } from "@/lib/seo";
@@ -179,40 +180,19 @@ export default async function BlogPostPage({
       <article className="pt-24 md:pt-36 pb-24 relative z-10">
         <div className="max-w-[1280px] mx-auto px-6 md:px-12">
           {/* نوار مسیر (Breadcrumb) + مشخصات ژورنالی */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-black pb-4 mb-10 md:mb-16 font-mono text-xs font-bold uppercase tracking-widest text-neutral-600">
-            <nav className="flex items-center gap-2 flex-wrap">
-              <Link
-                href="/"
-                className="hover:text-black hover:bg-[#c8ff00] px-1 transition-colors"
-              >
-                HOME
-              </Link>
-              <span>/</span>
-              <Link
-                href="/blog"
-                className="hover:text-black hover:bg-[#c8ff00] px-1 transition-colors"
-              >
-                BLOG
-              </Link>
-              {parentCategory && (
-                <>
-                  <span>/</span>
-                  <span className="text-black/60">
-                    {parentCategory.name}
-                  </span>
-                </>
-              )}
-              {subCategory && (
-                <>
-                  <span>/</span>
-                  <span className="text-black bg-[#c8ff00] px-2 py-0.5 border border-black">
-                    {subCategory.name}
-                  </span>
-                </>
-              )}
-            </nav>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-black pb-4 mb-10 md:mb-16">
+            <Breadcrumb
+              items={[
+                { label: "خانه", href: "/" },
+                { label: "مجله", href: "/blog" },
+                { label: post.title, href: `/${slug}` },
+              ]}
+              tone="light"
+              siteUrl={site.siteUrl}
+              className="flex-1 min-w-0"
+            />
 
-            <div className="flex items-center gap-3 text-[11px]">
+            <div className="flex items-center gap-3 text-[11px] font-mono font-bold uppercase tracking-widest text-neutral-600 shrink-0">
               <span className="hidden sm:inline">
                 VOL. {issueYear} {"//"} ISSUE #{post.id ? String(post.id).slice(-4) : "001"}
               </span>
@@ -223,6 +203,11 @@ export default async function BlogPostPage({
           {/* سربرگ مقاله (Title, Excerpt, Metadata) */}
           <header className="max-w-4xl mx-auto mb-12 md:mb-16">
             <div className="flex flex-wrap items-center gap-3 mb-6 font-mono text-xs">
+              {parentCategory && (
+                <span className="bg-white text-black font-bold px-3 py-1 border-2 border-black shadow-[2px_2px_0px_#000]">
+                  {parentCategory.name}
+                </span>
+              )}
               {subCategory && (
                 <span className="bg-black text-white font-bold px-3 py-1 border border-black uppercase tracking-wider">
                   {subCategory.name}

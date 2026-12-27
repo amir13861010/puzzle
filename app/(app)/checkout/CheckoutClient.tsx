@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Breadcrumb from "@/components/Breadcrumb";
 import { useState } from "react";
 import {
   Trash2,
@@ -148,17 +149,16 @@ export function CheckoutClient({ settings }: { settings: Settings }) {
      {/* هدر */}
 <div className="border-b border-black/10 pt-24 md:pt-32">
   <div className="max-w-[1400px] mx-auto px-6 md:px-12 pb-6 md:pb-8">
-          <nav className="flex items-center gap-2 text-[10px] font-mono tracking-[0.3em] uppercase text-neutral-400 mb-8">
-            <Link href="/" className="hover:text-black transition-colors">
-              HOME
-            </Link>
-            <span>/</span>
-            <Link href="/store" className="hover:text-black transition-colors">
-              STORE
-            </Link>
-            <span>/</span>
-            <span className="text-black">CHECKOUT</span>
-          </nav>
+          <Breadcrumb
+            items={[
+              { label: "خانه", href: "/" },
+              { label: "فروشگاه", href: "/store" },
+              { label: "تسویه حساب" },
+            ]}
+            tone="light"
+            includeJsonLd={false}
+            className="mb-6 md:mb-8"
+          />
 
           <h1
             className="font-black leading-[1] text-black tracking-tight"
