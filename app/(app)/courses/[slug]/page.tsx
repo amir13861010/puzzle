@@ -7,6 +7,7 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 import type { Metadata } from "next";
 import { getPayloadClient } from "@/lib/payload";
 import { getSeoSite, socialTags } from "@/lib/seo";
+import { asMedia, mediaUrl } from "@/lib/media";
 import { canonicalCourseSlug, courseSlugCandidates } from "@/lib/courses";
 import Breadcrumb from "@/components/Breadcrumb";
 
@@ -22,6 +23,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const canonicalSlug = canonicalCourseSlug(course.slug || slug);
   const title = meta?.title?.trim() || course.title_fa;
   const description = meta?.description?.trim() || course.description?.trim() || `اطلاعات و ثبت‌نام دورهٔ ${course.title_fa} در پازل.`;
+  const seoImage =
+    meta?.image && typeof meta.image === "object"
+      ? mediaUrl(asMedia(meta.image)) || meta.image.url
+      : null;
+  const image = seoImage || course.image || undefined;
   return {
     title,
     description,
@@ -29,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ...socialTags({
       title,
       description,
-      image: meta?.image && typeof meta.image === "object" ? meta.image.url : undefined,
+      image,
       url: `/courses/${canonicalSlug}`,
       twitterHandle: (await getSeoSite()).twitterHandle,
     }),
