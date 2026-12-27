@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getCoaching } from "@/lib/data";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export const metadata: Metadata = {
   title: "کوچ اختصاصی",
@@ -32,13 +33,14 @@ export default async function CoachingPage() {
         </div>
         <div className="relative z-10 mx-auto grid max-w-[1400px] gap-12 px-6 pt-32 pb-24 md:grid-cols-12 md:px-12 md:pt-40">
           <div className="md:col-span-7">
-            <nav className="mb-10 flex items-center gap-2 font-mono text-xs tracking-widest text-white/40 uppercase">
-              <Link href="/" className="hover:text-white">
-                HOME
-              </Link>
-              <span>/</span>
-              <span className="text-white">COACHING</span>
-            </nav>
+            <Breadcrumb
+              items={[
+                { label: "خانه", href: "/" },
+                { label: "کوچ اختصاصی", href: "/coaching" },
+              ]}
+              tone="dark"
+              className="mb-8 md:mb-10"
+            />
             <h1
               className="font-black leading-[1.1] tracking-tight"
               style={{ fontFamily: "var(--font-doran)", fontSize: "clamp(2.4rem, 5vw, 5rem)" }}

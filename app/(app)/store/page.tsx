@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getProducts } from "@/lib/data";
-import { ChevronRight } from "lucide-react";
+import Breadcrumb from "@/components/Breadcrumb";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -30,13 +30,14 @@ export default async function StorePage() {
         </div>
 
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 pt-32 md:pt-40 pb-16 md:pb-24 relative z-10">
-          <nav className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-white/40 mb-10 md:mb-14">
-            <Link href="/" className="hover:text-white transition-colors">
-              HOME
-            </Link>
-            <ChevronRight className="w-3 h-3 rotate-180" />
-            <span className="text-white">STORE</span>
-          </nav>
+          <Breadcrumb
+            items={[
+              { label: "خانه", href: "/" },
+              { label: "فروشگاه", href: "/store" },
+            ]}
+            tone="dark"
+            className="mb-8 md:mb-12"
+          />
 
           <h1
             className="font-black leading-[1] text-white tracking-tighter mb-6"

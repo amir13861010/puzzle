@@ -1,9 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { getCourses, type Course } from "@/lib/data";
 import CourseTypeBadge from "@/components/CourseTypeBadge";
+import Breadcrumb from "@/components/Breadcrumb";
 
 type CoursesCatalogProps = {
   type?: "puzzle" | "club";
@@ -18,6 +18,23 @@ export default async function CoursesCatalog({ type, title, intro, after }: Cour
     title ?? (type === "club" ? "دوره‌های باشگاه" : type === "puzzle" ? "دوره‌های پازل" : "دوره‌ها");
   const eyebrow = type === "club" ? "CLUB COURSES" : type === "puzzle" ? "PUZZLE COURSES" : "ALL COURSES";
   const watermark = type === "club" ? "CLUB" : type === "puzzle" ? "PUZZLE" : "COURSES";
+  const breadcrumbItems =
+    type === "club"
+      ? [
+          { label: "خانه", href: "/" },
+          { label: "دوره‌ها", href: "/courses" },
+          { label: heading, href: "/club" },
+        ]
+      : type === "puzzle"
+        ? [
+            { label: "خانه", href: "/" },
+            { label: "دوره‌ها", href: "/courses" },
+            { label: heading, href: "/puzzle" },
+          ]
+        : [
+            { label: "خانه", href: "/" },
+            { label: heading, href: "/courses" },
+          ];
 
   return (
     <main className="bg-[#f5f5f5] text-black overflow-x-hidden font-sans" dir="rtl">
@@ -31,13 +48,11 @@ export default async function CoursesCatalog({ type, title, intro, after }: Cour
           </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 pt-32 md:pt-40 pb-16 md:pb-24 relative z-10">
-          <nav className="flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-white/40 mb-10 md:mb-14">
-            <Link href="/" className="hover:text-white transition-colors">
-              HOME
-            </Link>
-            <ChevronRight className="w-3 h-3 rotate-180" />
-            <span className="text-white">{eyebrow}</span>
-          </nav>
+          <Breadcrumb
+            items={breadcrumbItems}
+            tone="dark"
+            className="mb-8 md:mb-12"
+          />
           <h1
             className="font-black leading-[1] text-white tracking-tighter mb-6"
             style={{ fontFamily: "var(--font-doran)", fontSize: "clamp(2.5rem, 6vw, 6rem)" }}
