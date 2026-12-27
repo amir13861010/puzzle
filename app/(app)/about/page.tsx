@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export const metadata: Metadata = {
   title: "دربارهٔ پازل و باشگاه مدیران محصول جوان",
@@ -11,8 +12,15 @@ export default function AboutPage() {
   return (
     <main dir="rtl" className="min-h-screen bg-black text-white px-6 pt-36 pb-24">
       <article className="mx-auto max-w-3xl">
-        <p className="font-mono text-xs tracking-[0.3em] text-[#c8ff00]">PUZZLEIO.IR / ABOUT</p>
-        <h1 className="mt-5 text-4xl md:text-6xl font-black">دربارهٔ ما</h1>
+        <Breadcrumb
+          items={[
+            { label: "خانه", href: "/" },
+            { label: "دربارهٔ ما", href: "/about" },
+          ]}
+          tone="dark"
+          className="mb-8"
+        />
+        <h1 className="mt-2 text-4xl md:text-6xl font-black">دربارهٔ ما</h1>
         <h2 className="mt-8 text-2xl md:text-3xl font-bold">پازل و باشگاه مدیران محصول جوان</h2>
         <p className="mt-5 leading-9 text-white/75">ما یک جامعه‌ایم برای کسانی که می‌خواهند در محیط کار واقعی بهتر فکر کنند، بهتر تصمیم بگیرند و محصول‌های بهتری بسازند. این مسیر دو بخش دارد که کنار هم کامل می‌شوند: پازل و باشگاه مدیران محصول جوان.</p>
         <section className="mt-12 space-y-4"><h2 className="text-2xl font-bold">پازل: مهارت‌هایی که کار را جلو می‌برند</h2><p className="leading-9 text-white/75">ماموریت پازل در باشگاه مدیران محصول جوان برگزاری دوره‌های تخصصی مهارت‌های نرم و توسعه فردی کاربردی در فضای کار است. ارتباط مؤثر، تصمیم‌گیری، مدیریت تعارض، کار تیمی و رهبری، چیزهایی هستند که بیشترین تفاوت را در مسیر شغلی می‌سازند. در پازل این مهارت‌ها را با تمرین و مثال‌های واقعی یاد می‌گیریم، نه با شعار و تئوری خشک.</p></section>

@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import { getPayloadClient } from "@/lib/payload";
 import { getSeoSite, socialTags } from "@/lib/seo";
 import { canonicalCourseSlug, courseSlugCandidates } from "@/lib/courses";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export const revalidate = 60;
 
@@ -46,8 +47,9 @@ export default async function CoursePage({
   const course = await getCourse(slug);
   if (!course) notFound();
 
-  const allCourses = await getCourses();
+  const [allCourses, site] = await Promise.all([getCourses(), getSeoSite()]);
   const related = allCourses.filter((c) => c.slug !== course.slug).slice(0, 3);
+  const canonicalSlug = canonicalCourseSlug(course.slug || slug);
 
   return (
     <main
@@ -66,19 +68,16 @@ export default async function CoursePage({
         </div>
 
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10">
-          <nav className="flex items-center gap-2 text-[10px] font-mono tracking-[0.3em] uppercase text-neutral-400 mb-12 md:mb-16">
-            <Link href="/" className="hover:text-black transition-colors">
-              HOME
-            </Link>
-            <span>/</span>
-            <Link href="/courses" className="hover:text-black transition-colors">
-              COURSES
-            </Link>
-            <span>/</span>
-            <span className="text-black truncate max-w-[200px]">
-              {course.title_fa}
-            </span>
-          </nav>
+          <Breadcrumb
+            items={[
+              { label: "خانه", href: "/" },
+              { label: "دوره‌ها", href: "/courses" },
+              { label: course.title_fa, href: `/courses/${canonicalSlug}` },
+            ]}
+            tone="light"
+            siteUrl={site.siteUrl}
+            className="mb-10 md:mb-14"
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-20 items-start">
             {/* متن — راست */}

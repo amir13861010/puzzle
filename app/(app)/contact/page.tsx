@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export const metadata: Metadata = {
   title: "ارتباط با پازل",
@@ -17,8 +18,15 @@ export default function ContactPage() {
   return (
     <main dir="rtl" className="min-h-screen bg-black text-white px-6 pt-36 pb-24">
       <div className="mx-auto max-w-4xl">
-        <p className="font-mono text-xs tracking-[0.3em] text-[#c8ff00]">PUZZLEIO.IR / CONTACT</p>
-        <h1 className="mt-5 text-4xl md:text-6xl font-black">ارتباط با ما</h1>
+        <Breadcrumb
+          items={[
+            { label: "خانه", href: "/" },
+            { label: "ارتباط با ما", href: "/contact" },
+          ]}
+          tone="dark"
+          className="mb-8"
+        />
+        <h1 className="mt-2 text-4xl md:text-6xl font-black">ارتباط با ما</h1>
         <p className="mt-5 text-white/60">برای ارتباط با پازل از راه‌های زیر با ما در تماس باشید.</p>
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {links.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="border border-white/15 p-6 hover:border-[#c8ff00] transition-colors"><span className="block text-sm text-white/50">{link.label}</span><span className="mt-2 block text-lg font-bold">{link.value} ↗</span></a>)}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getPayloadClient } from "@/lib/payload";
 import { asMedia, mediaUrl } from "@/lib/media";
+import Breadcrumb from "@/components/Breadcrumb";
 
 export const metadata: Metadata = {
   title: "مجله پازل",
@@ -44,13 +45,14 @@ export default async function BlogIndexPage() {
           </div>
         </div>
         <div className="relative z-10 mx-auto max-w-[1400px] px-6 pt-32 pb-16 md:px-12 md:pt-40 md:pb-24">
-          <nav className="mb-10 flex items-center gap-2 font-mono text-xs tracking-widest text-white/40 uppercase md:mb-14">
-            <Link href="/" className="hover:text-white">
-              HOME
-            </Link>
-            <span>/</span>
-            <span className="text-white">BLOG</span>
-          </nav>
+          <Breadcrumb
+            items={[
+              { label: "خانه", href: "/" },
+              { label: "مجله", href: "/blog" },
+            ]}
+            tone="dark"
+            className="mb-8 md:mb-12"
+          />
           <h1
             className="mb-6 font-black leading-none tracking-tight text-white"
             style={{ fontFamily: "var(--font-doran)", fontSize: "clamp(2.5rem, 6vw, 6rem)" }}

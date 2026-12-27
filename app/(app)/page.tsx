@@ -22,6 +22,7 @@ import HeadCoachSection from "@/components/sections/HeadCoachSection";
 import CoachesSection from "@/components/sections/CoachesSection";
 import TestimonialsSection from "@/components/sections/TestimonialsSection";
 import FAQ from "@/components/sections/FAQ";
+import { getSeoSite, jsonLdScript, webSiteJsonLd } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -37,6 +38,7 @@ export default async function Home() {
     partners,
     courses,
     products,
+    site,
   ] = await Promise.all([
     getSectionLayout(),
     getGallery(),
@@ -48,6 +50,7 @@ export default async function Home() {
     getPartners(),
     getCourses(),
     getProducts(),
+    getSeoSite(),
   ]);
 
   const eventImages = gallery.filter((g) => g.category === "events");
@@ -58,6 +61,14 @@ export default async function Home() {
 
   return (
     <main className="bg-[#f5f5f5] text-black overflow-x-hidden selection:bg-[#c8ff00] selection:text-black font-sans relative">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(
+            webSiteJsonLd({ name: site.siteName, siteUrl: site.siteUrl }),
+          ),
+        }}
+      />
       <HeroSection />
 
       {layoutItems.map((item) => {

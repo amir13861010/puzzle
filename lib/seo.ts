@@ -59,7 +59,14 @@ export function absoluteUrl(siteUrl: string, path?: string | null) {
   }
 }
 
-export { faqPageJsonLd, jsonLdScript, type FaqSchemaItem } from "./jsonld";
+export {
+  breadcrumbListJsonLd,
+  faqPageJsonLd,
+  jsonLdScript,
+  webSiteJsonLd,
+  type BreadcrumbSchemaItem,
+  type FaqSchemaItem,
+} from "./jsonld";
 
 export function socialTags({
   title,
