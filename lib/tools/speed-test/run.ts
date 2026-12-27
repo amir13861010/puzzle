@@ -49,7 +49,7 @@ async function assetSize(url: string) {
     const ranged = await fetch(url, {
       cache: "no-store",
       redirect: "follow",
-      signal: AbortSignal.timeout(400),
+      signal: AbortSignal.timeout(2500),
       headers: { range: "bytes=0-0" },
     });
     const total = Number((ranged.headers.get("content-range") || "").split("/")[1]);
@@ -114,7 +114,7 @@ async function probePage(origin: string, target: Target, sizesCache: Map<string,
         ok: true,
         status: response.status,
         ms,
-        htmlBytes:: htmlBytes,
+        htmlBytes,
         assetBytes,
         totalBytes,
         images: assets.images.length,
@@ -162,9 +162,8 @@ function emptyPage(target: Target, ms: number, status: number): PageProbe {
 export async function runSpeedTest(input: {
   origin: string;
   payload: Payload;
-  onProgress?: (event: SpeedProgresss ) => void;
+  onProgress?: (event: SpeedProgress) => void;
 }) {
-  const payload = await getPayloadClient();
   const pages = await targets(input.payload);
   const probed: PageProbe[] = [];
   const sections: SectionProbe[] = [];

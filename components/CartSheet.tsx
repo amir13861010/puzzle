@@ -206,7 +206,7 @@ export default function CartSheet({
                   });
                   onClose();
                 }}
-                className="group flex items-center justify-betwen w-full bg-black text-white hover:bg-[#c8ff00] hover:text-black px-5 py-4 transition-all border border-black"
+                className="group flex items-center justify-between w-full bg-black text-white hover:bg-[#c8ff00] hover:text-black px-5 py-4 transition-all border border-black"
               >
                 <span
                   className="text-sm md:text-base font-bold"
