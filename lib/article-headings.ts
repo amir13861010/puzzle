@@ -52,7 +52,7 @@ export function lexicalPlainText(node: unknown): string {
 }
 
 function uniqueHeadingId(base: string, used: Set<string>, fallbackIndex: number): string {
-  const stem = base || `sec-${fallbackIndex}`;
+  const stem = base || `${fallbackIndex}`;
   if (!used.has(stem)) {
     used.add(stem);
     return stem;
@@ -205,27 +205,33 @@ function assignHeadingIds(
   ids: WeakMap<object, string>,
   used: Set<string>,
   h2Targets: HeadingTarget[],
-  counter: { n: number },
+  counters: { h2: number; h3: number },
 ) {
   for (const node of nodes) {
     if (node.type === "heading") {
       const tag = HEADING_TAGS.has(node.tag || "") ? node.tag : "h1";
-      if (tag === "h2" || tag === "h3") {
-        counter.n += 1;
+      if (tag === "h2") {
         const text = lexicalPlainText(node);
-        const slug = slugifyHeading(text);
-        const id = uniqueHeadingId(slug, used, counter.n);
-        ids.set(node, id);
-        if (tag === "h2" && !isArticleTocHeading(text)) {
+        if (isArticleTocHeading(text)) {
+          ids.set(node, uniqueHeadingId("toc", used, 0));
+        } else {
+          counters.h2 += 1;
+          counters.h3 = 0;
+          const id = uniqueHeadingId(String(counters.h2), used, counters.h2);
+          ids.set(node, id);
           const title = text.replace(/\s+/g, " ").trim();
           if (title) {
-            h2Targets.push({ id, slug: slug || id, title });
+            h2Targets.push({ id, slug: slugifyHeading(text) || id, title });
           }
         }
+      } else if (tag === "h3") {
+        counters.h3 += 1;
+        const id = uniqueHeadingId(`${counters.h2}-${counters.h3}`, used, counters.h3);
+        ids.set(node, id);
       }
     }
     if (Array.isArray(node.children)) {
-      assignHeadingIds(node.children, ids, used, h2Targets, counter);
+      assignHeadingIds(node.children, ids, used, h2Targets, counters);
     }
   }
 }
@@ -268,7 +274,7 @@ export function planArticleHeadings(content: unknown): ArticleHeadingPlan {
   const h2Targets: HeadingTarget[] = [];
   const children = rootChildren(content);
 
-  assignHeadingIds(children, ids, used, h2Targets, { n: 0 });
+  assignHeadingIds(children, ids, used, h2Targets, { h2: 0, h3: 0 });
   linkTocLists(children, tocHrefs, hiddenTocNodes, h2Targets);
 
   return {
