@@ -11,14 +11,22 @@ export type ArticleFaqItem = {
   answer: string;
 };
 
+export type ArticleTocItem = {
+  id: string;
+  title: string;
+};
+
 type HeadingTarget = {
   id: string;
   slug: string;
+  title: string;
 };
 
 export type ArticleHeadingPlan = {
   ids: WeakMap<object, string>;
   tocHrefs: WeakMap<object, string>;
+  tocItems: ArticleTocItem[];
+  hiddenTocNodes: WeakSet<object>;
 };
 
 const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
@@ -209,7 +217,10 @@ function assignHeadingIds(
         const id = uniqueHeadingId(slug, used, counter.n);
         ids.set(node, id);
         if (tag === "h2" && !isArticleTocHeading(text)) {
-          h2Targets.push({ id, slug: slug || id });
+          const title = text.replace(/\s+/g, " ").trim();
+          if (title) {
+            h2Targets.push({ id, slug: slug || id, title });
+          }
         }
       }
     }
@@ -219,7 +230,12 @@ function assignHeadingIds(
   }
 }
 
-function linkTocLists(nodes: LexicalNode[], tocHrefs: WeakMap<object, string>, headings: HeadingTarget[]) {
+function linkTocLists(
+  nodes: LexicalNode[],
+  tocHrefs: WeakMap<object, string>,
+  hiddenTocNodes: WeakSet<object>,
+  headings: HeadingTarget[],
+) {
   for (let i = 0; i < nodes.length; i += 1) {
     const node = nodes[i];
     if (node.type !== "heading" || node.tag !== "h2" || !isArticleTocHeading(lexicalPlainText(node))) {
@@ -230,6 +246,9 @@ function linkTocLists(nodes: LexicalNode[], tocHrefs: WeakMap<object, string>, h
       const sibling = nodes[j];
       if (sibling.type === "heading") break;
       if (sibling.type !== "list" || !Array.isArray(sibling.children)) continue;
+
+      hiddenTocNodes.add(node);
+      hiddenTocNodes.add(sibling);
 
       for (const item of sibling.children) {
         if (item.type !== "listitem" || containsLink(item)) continue;
@@ -244,12 +263,18 @@ function linkTocLists(nodes: LexicalNode[], tocHrefs: WeakMap<object, string>, h
 export function planArticleHeadings(content: unknown): ArticleHeadingPlan {
   const ids = new WeakMap<object, string>();
   const tocHrefs = new WeakMap<object, string>();
+  const hiddenTocNodes = new WeakSet<object>();
   const used = new Set<string>();
   const h2Targets: HeadingTarget[] = [];
   const children = rootChildren(content);
 
   assignHeadingIds(children, ids, used, h2Targets, { n: 0 });
-  linkTocLists(children, tocHrefs, h2Targets);
+  linkTocLists(children, tocHrefs, hiddenTocNodes, h2Targets);
 
-  return { ids, tocHrefs };
+  return {
+    ids,
+    tocHrefs,
+    tocItems: h2Targets.map(({ id, title }) => ({ id, title })),
+    hiddenTocNodes,
+  };
 }
