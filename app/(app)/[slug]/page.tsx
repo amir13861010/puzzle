@@ -265,17 +265,17 @@ export default async function BlogPostPage({
           <div
             className={
               showToc
-                ? "grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)] gap-6 lg:gap-12 items-start"
+                ? "grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_290px] xl:grid-cols-[minmax(0,1fr)_320px] gap-6 lg:gap-12 items-start"
                 : "max-w-3xl mx-auto"
             }
           >
             {showToc && (
-              <aside className="sticky top-[64px] z-30 lg:top-24 lg:z-10 min-w-0">
+              <aside className="sticky top-[64px] z-30 lg:order-2 lg:top-24 lg:z-10 min-w-0">
                 <ArticleToc items={tocItems} />
               </aside>
             )}
 
-            <div className={showToc ? "min-w-0 max-w-3xl w-full" : "min-w-0"}>
+            <div className={showToc ? "lg:order-1 min-w-0 max-w-3xl w-full" : "min-w-0"}>
               {audioSrc && <ArticleAudio src={audioSrc} title={post.audioTitle} />}
 
               {content && (
