@@ -53,14 +53,24 @@ export default function ArticleToc({ items }: { items: ArticleTocItem[] }) {
       rafId = window.requestAnimationFrame(updateActive);
     };
 
+    const onHashChange = () => {
+      const hashId = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (hashId && items.some((item) => item.id === hashId)) {
+        setActiveId(hashId);
+      }
+    };
+
     updateActive();
+    onHashChange();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("hashchange", onHashChange);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("hashchange", onHashChange);
     };
   }, [items]);
 
@@ -156,9 +166,9 @@ export default function ArticleToc({ items }: { items: ArticleTocItem[] }) {
 
       {/* عنوان دسکتاپ */}
       <div className="hidden lg:flex items-center justify-between gap-3 pb-3 mb-3 border-b border-black/15">
-        <h2 className="text-base font-black text-black tracking-tight">
+        <div className="text-base font-black text-black tracking-tight">
           فهرست نوشته
-        </h2>
+        </div>
         <span className="font-mono text-[11px] font-bold text-neutral-500">
           {items.length.toLocaleString("fa-IR")} بخش
         </span>
