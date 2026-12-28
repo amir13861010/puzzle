@@ -3,6 +3,7 @@ import * as migration_20261106_193706_add_course_curriculum_and_instructors from
 import * as migration_20261106_205207_add_dynamic_course_sections from './20261106_205207_add_dynamic_course_sections';
 import * as migration_20261209_142200_add_post_gallery from './20261209_142200_add_post_gallery';
 import * as migration_20261216_120000_add_post_audio from './20261216_120000_add_post_audio';
+import * as migration_20261228_154000_add_course_section_banner_layout from './20261228_154000_add_course_section_banner_layout';
 
 export const migrations = [
   {
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20261216_120000_add_post_audio.up,
     down: migration_20261216_120000_add_post_audio.down,
     name: '20261216_120000_add_post_audio',
+  },
+  {
+    up: migration_20261228_154000_add_course_section_banner_layout.up,
+    down: migration_20261228_154000_add_course_section_banner_layout.down,
+    name: '20261228_154000_add_course_section_banner_layout',
   },
 ];

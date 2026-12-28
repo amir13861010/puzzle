@@ -2,6 +2,7 @@ import { getPayloadClient } from "./payload";
 import { unstable_cache } from "next/cache";
 import type { SerializedEditorState } from "lexical";
 import { canonicalCourseSlug, courseSlugCandidates } from "./courses";
+import { asMedia, mediaUrl } from "./media";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type CacheableQuery = (...args: any[]) => Promise<unknown>;
@@ -19,6 +20,12 @@ const uploadedImageURL = (value: unknown): string | null => {
   if (!value || typeof value !== "object") return null;
   const url = (value as { url?: unknown }).url;
   return typeof url === "string" ? url : null;
+};
+
+const uploadedImageAlt = (value: unknown): string | null => {
+  if (!value || typeof value !== "object") return null;
+  const alt = (value as { alt?: unknown }).alt;
+  return typeof alt === "string" && alt.trim() ? alt.trim() : null;
 };
 
 // ============ تایپ‌ها ============
@@ -62,7 +69,7 @@ export type CourseCustomSection = {
   id?: string | null;
   title: string;
   description?: string | null;
-  layout?: "cards" | "numbered" | "checklist" | null;
+  layout?: "cards" | "numbered" | "checklist" | "banner" | null;
   accent?: "lime" | "orange" | "blue" | "dark" | null;
   items?: CourseCustomSectionItem[] | null;
 };
@@ -73,6 +80,8 @@ export type CourseCustomSectionItem = {
   description?: string | null;
   image?: unknown;
   image_url?: string | null;
+  image_card_url?: string | null;
+  image_alt?: string | null;
   link_label?: string | null;
   link_url?: string | null;
 };
@@ -268,6 +277,8 @@ async function loadCourse(slug: string): Promise<Course | null> {
           items: section.items?.map((item) => ({
             ...item,
             image_url: uploadedImageURL(item.image) ?? item.image_url,
+            image_card_url: mediaUrl(asMedia(item.image), "card") ?? uploadedImageURL(item.image) ?? item.image_url,
+            image_alt: uploadedImageAlt(item.image),
           })),
         })),
         type: course.type ?? "puzzle",
