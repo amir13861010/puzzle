@@ -4,8 +4,9 @@ import { getCoaching } from "@/lib/data";
 import Breadcrumb from "@/components/Breadcrumb";
 
 export const metadata: Metadata = {
-  title: "کوچ اختصاصی",
-  description: "جلسات یک‌به‌یک مدیریت محصول با پازل. برای هماهنگی وقت، از صفحه ارتباط با ما استفاده کن.",
+  title: "کوچینگ و خدمات مدیریت محصول (جلسات یک‌به‌یک)",
+  description:
+    "خدمات مدیریت محصول و جلسات کوچینگ یک‌به‌یک با متخصصین پازل؛ حل چالش‌های واقعی محصول، مسیر شغلی و تصمیم‌گیری. برای هماهنگی جلسه اقدام کنید.",
   keywords: ["کوچینگ مدیریت محصول", "کوچ اختصاصی پازل", "جلسه یک به یک"],
   alternates: { canonical: "/coaching" },
 };
@@ -18,7 +19,7 @@ export default async function CoachingPage() {
   const title = main?.title || "کوچ اختصاصی مدیریت محصول";
   const description =
     main?.description ||
-    "جلسات اختصاصی و یک‌به‌یک مدیریت محصول با متخصصین پازل. جایی که فقط تمرکز روی تو و چالش‌های واقعیته.";
+    "خدمات مدیریت محصول به‌صورت جلسات اختصاصی و یک‌به‌یک با متخصصین پازل. جایی که فقط تمرکز روی تو و چالش‌های واقعیته.";
 
   return (
     <main className="min-h-screen bg-[#0f0f0f] text-white" dir="rtl">
