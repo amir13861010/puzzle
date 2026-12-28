@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCourse, getCourses, type Coach } from "@/lib/data";
-import CourseCustomSections from "./CourseCustomSections";
+import CourseCustomSections, {
+  CourseBottomBanners,
+  isBottomBannerSection,
+} from "./CourseCustomSections";
 import CourseActions from "./CourseActions";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import type { Metadata } from "next";
@@ -56,6 +59,9 @@ export default async function CoursePage({
   const [allCourses, site] = await Promise.all([getCourses(), getSeoSite()]);
   const related = allCourses.filter((c) => c.slug !== course.slug).slice(0, 3);
   const canonicalSlug = canonicalCourseSlug(course.slug || slug);
+  const customSections = course.custom_sections ?? [];
+  const inlineSections = customSections.filter((section) => !isBottomBannerSection(section));
+  const bottomBannerSections = customSections.filter(isBottomBannerSection);
 
   return (
     <main
@@ -247,7 +253,7 @@ export default async function CoursePage({
         </section>
       )}
 
-      <CourseCustomSections sections={course.custom_sections ?? []} />
+      <CourseCustomSections sections={inlineSections} />
 
       {/* اساتید دوره */}
       {((course.instructors?.length ?? 0) > 0 || course.teacher_name) && (
@@ -364,6 +370,8 @@ export default async function CoursePage({
           </div>
         </section>
       )}
+
+      <CourseBottomBanners sections={bottomBannerSections} />
     </main>
   );
 }

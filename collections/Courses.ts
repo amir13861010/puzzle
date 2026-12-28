@@ -92,6 +92,7 @@ export const Courses: CollectionConfig = {
             { label: "کارت‌های شبکه‌ای", value: "cards" },
             { label: "فهرست شماره‌دار", value: "numbered" },
             { label: "چک‌لیست", value: "checklist" },
+            { label: "بنر باریک (پایین صفحه)", value: "banner" },
           ],
         },
         {
