@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getPayloadClient } from "@/lib/payload";
 import { asMedia, mediaUrl } from "@/lib/media";
 import Breadcrumb from "@/components/Breadcrumb";
+import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
 
 export const metadata: Metadata = {
   title: "مجله پازل",
@@ -119,6 +120,8 @@ export default async function BlogIndexPage() {
               })}
             </div>
           )}
+
+          <TelegramCommunityTicket location="blog_index" className="mt-12 md:mt-16" />
         </div>
       </section>
     </main>
