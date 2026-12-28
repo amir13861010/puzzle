@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getCourse, getCourses, type Coach } from "@/lib/data";
 import CourseCustomSections, {
   CourseBottomBanners,
+  DEFAULT_APM_BANNER_SECTION,
   isBottomBannerSection,
 } from "./CourseCustomSections";
 import CourseActions from "./CourseActions";
@@ -61,7 +62,13 @@ export default async function CoursePage({
   const canonicalSlug = canonicalCourseSlug(course.slug || slug);
   const customSections = course.custom_sections ?? [];
   const inlineSections = customSections.filter((section) => !isBottomBannerSection(section));
-  const bottomBannerSections = customSections.filter(isBottomBannerSection);
+  const configuredBottomBanners = customSections.filter(isBottomBannerSection);
+  const bottomBannerSections =
+    configuredBottomBanners.length > 0
+      ? configuredBottomBanners
+      : canonicalSlug.toLowerCase() === "bootcamp"
+        ? [DEFAULT_APM_BANNER_SECTION]
+        : [];
 
   return (
     <main

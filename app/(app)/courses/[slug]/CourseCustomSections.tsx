@@ -29,6 +29,23 @@ function safeHref(value?: string | null) {
   return null;
 }
 
+export const DEFAULT_APM_BANNER_SECTION: CourseCustomSection = {
+  id: "default-apm-banner",
+  title: "راهنمای جامع دستیار مدیر محصول (APM)",
+  layout: "banner",
+  items: [
+    {
+      id: "default-apm-banner-item",
+      title: "وظایف دستیار مدیر محصول (APM) چیست؟",
+      image_url: "/api/media/file/APM-1400x408.webp",
+      image_card_url: "/api/media/file/APM-1400x408.webp",
+      image_alt: "وظایف دستیار مدیر محصول (APM) چیست؟ مطالعه راهنمای جامع در باشگاه پازل",
+      link_label: "مطالعه مقاله",
+      link_url: "/APM",
+    },
+  ],
+};
+
 /**
  * Identifies custom sections that should render as a slim bottom banner
  * instead of an upper-page content block.
