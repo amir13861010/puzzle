@@ -14,6 +14,7 @@ import { getSeoSite, socialTags } from "@/lib/seo";
 import { asMedia, mediaUrl } from "@/lib/media";
 import { canonicalCourseSlug, courseSlugCandidates } from "@/lib/courses";
 import Breadcrumb from "@/components/Breadcrumb";
+import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
 
 export const revalidate = 60;
 
@@ -377,6 +378,18 @@ export default async function CoursePage({
           </div>
         </section>
       )}
+
+      <section
+        aria-label="جامعه تلگرام پازل"
+        className="border-t border-black/10 bg-[#f5f5f5] py-8 md:py-10"
+      >
+        <div className="mx-auto max-w-[1400px] px-6 md:px-12">
+          <TelegramCommunityTicket
+            location="course_page"
+            title="سوال یا بحث دربارهٔ مسیر محصول؟ جمع ما اینجاست"
+          />
+        </div>
+      </section>
 
       <CourseBottomBanners sections={bottomBannerSections} />
     </main>

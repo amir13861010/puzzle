@@ -10,6 +10,7 @@ import PostBody from "@/components/blog/PostBody";
 import ArticleAudio from "@/components/blog/ArticleAudio";
 import ArticleToc from "@/components/blog/ArticleToc";
 import Breadcrumb from "@/components/Breadcrumb";
+import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
 import { asMedia, isAudioFile, mediaUrl } from "@/lib/media";
 import { hydrateLexicalMedia, toSlide, type Slide } from "@/lib/lexical-media";
 import { absoluteUrl, faqPageJsonLd, getSeoSite, jsonLdScript, socialTags } from "@/lib/seo";
@@ -283,6 +284,12 @@ export default async function BlogPostPage({
                   END OF DISPATCH // PUZZLE CLUB
                 </div>
               </div>
+
+              <TelegramCommunityTicket
+                location="blog_post"
+                title="کارت ورود به گفت‌وگوی مدیران محصول پازل"
+                className="mt-10"
+              />
 
               {/* دکمه بازگشت */}
               <div className="mt-12">
