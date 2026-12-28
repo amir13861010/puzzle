@@ -22,6 +22,7 @@ import HeadCoachSection from "@/components/sections/HeadCoachSection";
 import CoachesSection from "@/components/sections/CoachesSection";
 import TestimonialsSection from "@/components/sections/TestimonialsSection";
 import FAQ from "@/components/sections/FAQ";
+import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
 import { getSeoSite, jsonLdScript, webSiteJsonLd } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -169,6 +170,16 @@ export default async function Home() {
             return null;
         }
       })}
+
+      <section
+        aria-label="جامعه تلگرام پازل"
+        className="border-b-2 border-black bg-[#f5f5f5] py-10 md:py-14"
+        dir="rtl"
+      >
+        <div className="mx-auto max-w-[1400px] px-6 md:px-12">
+          <TelegramCommunityTicket location="home" />
+        </div>
+      </section>
     </main>
   );
 }

@@ -1,5 +1,6 @@
 import CoursesCatalog from "@/components/CoursesCatalog";
 import FAQ from "@/components/sections/FAQ";
+import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -58,6 +59,7 @@ function ClubIntro() {
             </li>
           ))}
         </ul>
+        <TelegramCommunityTicket location="club_intro" className="mt-10" />
       </div>
     </section>
   );
