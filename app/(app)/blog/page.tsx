@@ -75,7 +75,9 @@ export default async function BlogIndexPage() {
           ) : (
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => {
-                const image = mediaUrl(asMedia(post.coverImage));
+                const cover = asMedia(post.coverImage);
+                const image = mediaUrl(cover);
+                const imageAlt = cover?.alt?.trim() || post.title;
                 return (
                   <Link
                     key={post.id}
@@ -88,7 +90,7 @@ export default async function BlogIndexPage() {
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={image}
-                            alt=""
+                            alt={imageAlt}
                             aria-hidden="true"
                             className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl grayscale transition-all duration-500 group-hover:grayscale-0"
                           />
@@ -96,7 +98,7 @@ export default async function BlogIndexPage() {
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={image}
-                            alt={post.title}
+                            alt={imageAlt}
                             className="absolute inset-0 z-10 h-full w-full object-contain grayscale transition-all duration-500 group-hover:grayscale-0"
                           />
                         </>
