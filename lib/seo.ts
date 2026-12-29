@@ -7,6 +7,8 @@ export const DEFAULT_OG_IMAGE = "/og-image.jpg";
 export const ORGANIZATION_NAME = "پازل | باشگاه مدیران محصول جوان";
 export const INSTAGRAM_URL = "https://www.instagram.com/puzzle_io/";
 export const LINKEDIN_URL = "https://www.linkedin.com/company/%D9%BE%D8%A7%D8%B2%D9%84/";
+export const TELEGRAM_COMMUNITY_URL = "https://t.me/puzzle_modiarn_mahsol";
+export const TELEGRAM_SUPPORT_URL = "https://t.me/puzzleio_ir";
 
 export function organizationJsonLd(siteUrl = DEFAULT_SITE_URL) {
   const url = siteUrl.replace(/\/$/, "");
@@ -19,7 +21,12 @@ export function organizationJsonLd(siteUrl = DEFAULT_SITE_URL) {
     logo: `${url}/og-image.jpg`,
     description:
       "جامعه‌ای غیررسمی، منتقد و رو به رشد برای مدیران محصول، دیزاینرها و سازندگان جسور.",
-    sameAs: [INSTAGRAM_URL, LINKEDIN_URL],
+    sameAs: [
+      INSTAGRAM_URL,
+      LINKEDIN_URL,
+      TELEGRAM_COMMUNITY_URL,
+      TELEGRAM_SUPPORT_URL,
+    ],
   };
 }
 
