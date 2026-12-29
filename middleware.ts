@@ -87,6 +87,7 @@ const PERMANENT_REDIRECTS: Record<string, string> = {
   "/product-manager-interview-questions": "/APM",
   "/how-to-become-product-manager": "/product",
   "/courses/bussines": "/courses/business",
+  "/apm": "/APM",
 };
 
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
@@ -103,7 +104,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const redirectTarget =
     PERMANENT_REDIRECTS[normalizedPath] ?? PERMANENT_REDIRECTS[normalizedPath.toLowerCase()];
-  if (redirectTarget) {
+  if (redirectTarget && redirectTarget !== normalizedPath) {
     const destination = new URL(redirectTarget, request.url);
     if (!redirectTarget.includes("#") && request.nextUrl.search) {
       destination.search = request.nextUrl.search;

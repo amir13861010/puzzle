@@ -42,6 +42,10 @@ const FALLBACK_PRODUCTS: LlmsLinkItem[] = [
 
 const FALLBACK_POSTS: LlmsLinkItem[] = [
   {
+    label: "مصاحبه دستیار مدیر محصول (APM): راهنمای کامل ۳۵ سوال واقعی از زبان مصاحبه‌کننده",
+    url: `${DEFAULT_SITE_URL}/apm-interview-questions`,
+  },
+  {
     label: "وظایف دستیار مدیر محصول (APM) چیست؟ راهنمای جامع + AI و حقوق",
     url: `${DEFAULT_SITE_URL}/APM`,
   },
