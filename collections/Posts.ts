@@ -2,6 +2,7 @@ import type { CollectionConfig, FilterOptionsProps, PayloadRequest } from "paylo
 import { isAudioFile } from "@/lib/media";
 import { postEditor } from "./postEditor";
 import { revalidatePost, revalidatePostDelete } from "./hooks/revalidateContent";
+import { notifyIndexNowPost } from "./hooks/notifyIndexNow";
 
 export const Posts: CollectionConfig = {
   slug: "posts",
@@ -23,7 +24,7 @@ export const Posts: CollectionConfig = {
     },
   },
   hooks: {
-    afterChange: [revalidatePost],
+    afterChange: [revalidatePost, notifyIndexNowPost],
     afterDelete: [revalidatePostDelete],
   },
   fields: [
