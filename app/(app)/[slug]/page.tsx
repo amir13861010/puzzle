@@ -10,6 +10,7 @@ import PostBody from "@/components/blog/PostBody";
 import ArticleAudio from "@/components/blog/ArticleAudio";
 import ArticleToc from "@/components/blog/ArticleToc";
 import ArticlePromoBanner from "@/components/blog/ArticlePromoBanner";
+import ArticlePodcastEmbed from "@/components/blog/ArticlePodcastEmbed";
 import ArticleVideoEmbed from "@/components/blog/ArticleVideoEmbed";
 import Breadcrumb from "@/components/Breadcrumb";
 import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
@@ -286,6 +287,14 @@ export default async function BlogPostPage({
                         <ArticlePromoBanner
                           href="/apm-interview-questions"
                           title="مصاحبه دستیار مدیر محصول"
+                        />
+                      ) : slug === "product" ? (
+                        <ArticlePodcastEmbed
+                          audioUrl="https://s3.castbox.fm/b6/3e/7b/58ed4049ddb2afa5eb9d71a904.mp3"
+                          episodeUrl="https://castbox.fm/vi/878665421"
+                          coverUrl="https://s3.castbox.fm/db/32/43/038fc84de380077d0455b11677.jpg"
+                          title="شاید مدیر محصول سرنوشت شما هم باشد اما هنوز نمی‌دانید!"
+                          defaultDurationSeconds={4113}
                         />
                       ) : undefined
                     }
