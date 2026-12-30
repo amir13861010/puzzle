@@ -265,7 +265,15 @@ export default async function BlogPostPage({
             )}
 
             <div className={showToc ? "lg:order-1 min-w-0 max-w-3xl w-full" : "min-w-0"}>
-              {audioSrc && <ArticleAudio src={audioSrc} title={post.audioTitle} />}
+              {slug === "product" ? (
+                <ArticlePodcastEmbed
+                  embedUrl="https://castbox.fm/app/castbox/player/id6722353/878665421?v=8.22.11&autoplay=0"
+                  episodeUrl="https://castbox.fm/vi/878665421"
+                  title="شاید مدیر محصول سرنوشت شما هم باشد اما هنوز نمی‌دانید!"
+                />
+              ) : (
+                audioSrc && <ArticleAudio src={audioSrc} title={post.audioTitle} />
+              )}
 
               {content && (
                 <div
@@ -287,14 +295,6 @@ export default async function BlogPostPage({
                         <ArticlePromoBanner
                           href="/apm-interview-questions"
                           title="مصاحبه دستیار مدیر محصول"
-                        />
-                      ) : slug === "product" ? (
-                        <ArticlePodcastEmbed
-                          audioUrl="https://s3.castbox.fm/b6/3e/7b/58ed4049ddb2afa5eb9d71a904.mp3"
-                          episodeUrl="https://castbox.fm/vi/878665421"
-                          coverUrl="https://s3.castbox.fm/db/32/43/038fc84de380077d0455b11677.jpg"
-                          title="شاید مدیر محصول سرنوشت شما هم باشد اما هنوز نمی‌دانید!"
-                          defaultDurationSeconds={4113}
                         />
                       ) : undefined
                     }
