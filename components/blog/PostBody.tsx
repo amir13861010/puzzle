@@ -147,17 +147,64 @@ function headingConverters(plan: ArticleHeadingPlan, hideInlineToc: boolean): JS
   });
 }
 
+type RichTextData = Parameters<typeof RichText>[0]["data"];
+
+function splitLexicalMidpoint(
+  content: RichTextData,
+  plan: ArticleHeadingPlan,
+): [RichTextData, RichTextData] | null {
+  const children = content?.root?.children;
+  if (!Array.isArray(children) || children.length < 2) return null;
+
+  const visibleH2Indices: number[] = [];
+  for (let i = 0; i < children.length; i += 1) {
+    const node = children[i] as { type?: string; tag?: string };
+    if (node?.type === "heading" && node?.tag === "h2" && !plan.hiddenTocNodes.has(node)) {
+      visibleH2Indices.push(i);
+    }
+  }
+
+  const splitIndex =
+    visibleH2Indices.length >= 2
+      ? visibleH2Indices[Math.floor(visibleH2Indices.length / 2)]
+      : Math.floor(children.length / 2);
+
+  if (splitIndex <= 0 || splitIndex >= children.length) return null;
+
+  return [
+    { ...content, root: { ...content.root, children: children.slice(0, splitIndex) } },
+    { ...content, root: { ...content.root, children: children.slice(splitIndex) } },
+  ];
+}
+
 export default function PostBody({
   content,
   hideInlineToc = false,
+  middleSlot,
 }: {
-  content: Parameters<typeof RichText>[0]["data"];
+  content: RichTextData;
   hideInlineToc?: boolean;
+  middleSlot?: ReactNode;
 }) {
   const plan = useMemo(() => planArticleHeadings(content), [content]);
   const converters = useMemo(
     () => headingConverters(plan, hideInlineToc),
     [plan, hideInlineToc],
   );
-  return <RichText converters={converters} data={content} />;
+  const split = useMemo(
+    () => (middleSlot ? splitLexicalMidpoint(content, plan) : null),
+    [content, plan, middleSlot],
+  );
+
+  if (!split) {
+    return <RichText converters={converters} data={content} />;
+  }
+
+  return (
+    <>
+      <RichText converters={converters} data={split[0]} />
+      {middleSlot}
+      <RichText converters={converters} data={split[1]} />
+    </>
+  );
 }
