@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Loader2, Check, AlertCircle, Send, MessageSquare } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
@@ -13,8 +13,10 @@ type Comment = {
 };
 
 export default function BlogComments({ postId }: { postId: string }) {
+  const sectionRef = useRef<HTMLElement>(null);
   const [comments, setComments] = useState<Comment[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -26,6 +28,7 @@ export default function BlogComments({ postId }: { postId: string }) {
   });
 
   const fetchComments = useCallback(async () => {
+    setLoading(true);
     try {
       const res = await fetch(`/api/comments?postId=${postId}`);
       const data = await res.json();
@@ -38,8 +41,30 @@ export default function BlogComments({ postId }: { postId: string }) {
   }, [postId]);
 
   useEffect(() => {
-    fetchComments();
-  }, [fetchComments]);
+    if (shouldLoad) return;
+    const target = sectionRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") {
+      setShouldLoad(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  useEffect(() => {
+    if (shouldLoad) {
+      void fetchComments();
+    }
+  }, [shouldLoad, fetchComments]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -80,7 +105,7 @@ export default function BlogComments({ postId }: { postId: string }) {
   }
 
   return (
-    <section className="mt-20 pt-12 border-t-2 border-black">
+    <section ref={sectionRef} className="mt-20 pt-12 border-t-2 border-black">
       {/* هدر بخش */}
       <div className="flex items-center justify-between gap-4 mb-8 font-mono text-xs font-bold uppercase tracking-widest border-b border-black/20 pb-3">
         <span className="flex items-center gap-2 text-black">
@@ -88,12 +113,12 @@ export default function BlogComments({ postId }: { postId: string }) {
           DISCUSSION // کامنت‌ها
         </span>
         <span className="text-neutral-500">
-          {comments.length.toLocaleString("fa-IR")} COMMENT
+          {shouldLoad ? `${comments.length.toLocaleString("fa-IR")} COMMENT` : "LAZY"}
         </span>
       </div>
 
       {/* لیست کامنت‌ها */}
-      {loading ? (
+      {!shouldLoad || loading ? (
         <div className="flex items-center justify-center py-8 text-neutral-500">
           <Loader2 className="w-5 h-5 animate-spin" />
         </div>

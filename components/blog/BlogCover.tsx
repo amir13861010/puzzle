@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -14,20 +15,34 @@ function Frame({
   label: string;
   priority?: boolean;
 }) {
+  const canOptimize =
+    slide.url.startsWith("/") && !slide.url.toLowerCase().endsWith(".svg");
+
   return (
     <figure className="relative aspect-[16/9] md:aspect-[21/9] overflow-hidden bg-black border-2 border-black shadow-[8px_8px_0px_#000]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={slide.url}
-        srcSet={slide.srcSet}
-        sizes="(min-width: 1024px) 1100px, 100vw"
-        alt={slide.alt}
-        width={slide.width || 1400}
-        height={slide.height || 788}
-        decoding="async"
-        fetchPriority={priority ? "high" : "auto"}
-        className="w-full h-full object-cover"
-      />
+      {canOptimize ? (
+        <Image
+          src={slide.url}
+          alt={slide.alt}
+          fill
+          sizes="(min-width: 1024px) 1100px, 100vw"
+          priority={Boolean(priority)}
+          className="object-cover"
+        />
+      ) : (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={slide.url}
+          srcSet={slide.srcSet}
+          sizes="(min-width: 1024px) 1100px, 100vw"
+          alt={slide.alt}
+          width={slide.width || 1400}
+          height={slide.height || 788}
+          decoding="async"
+          fetchPriority={priority ? "high" : "auto"}
+          className="w-full h-full object-cover"
+        />
+      )}
       <div className="absolute top-3 left-3 bg-black text-white font-mono text-[10px] tracking-widest px-3 py-1 border border-white/20 uppercase">
         {label}
       </div>
