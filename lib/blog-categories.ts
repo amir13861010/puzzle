@@ -69,6 +69,6 @@ async function loadBlogCategories(): Promise<BlogCategory[]> {
 }
 
 export const getBlogCategories = unstable_cache(loadBlogCategories, ["blog-categories"], {
-  revalidate: 60,
+  revalidate: 3600,
   tags: ["payload", "blog"],
 });

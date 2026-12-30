@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getPayloadClient } from "@/lib/payload";
 
+export const revalidate = 3600;
+
 export default async function robots(): Promise<MetadataRoute.Robots> {
   let siteUrl = "https://www.puzzleio.ir";
   let allowIndexing = true;

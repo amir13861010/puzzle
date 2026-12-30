@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { revalidatePublicContent, revalidatePublicDelete } from "./hooks/revalidateContent";
+import { revalidateCourse, revalidateCourseDelete } from "./hooks/revalidateContent";
 
 export const Courses: CollectionConfig = {
   slug: "courses",
@@ -9,8 +9,8 @@ export const Courses: CollectionConfig = {
     group: "آموزش",
   },
   hooks: {
-    afterChange: [revalidatePublicContent],
-    afterDelete: [revalidatePublicDelete],
+    afterChange: [revalidateCourse],
+    afterDelete: [revalidateCourseDelete],
   },
   fields: [
     {

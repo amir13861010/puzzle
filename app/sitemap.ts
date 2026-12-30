@@ -65,16 +65,33 @@ function lastModified(document: SitemapDocument) {
   return value ? new Date(value) : undefined;
 }
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const payload = await getPayloadClient();
     const [courses, products, posts] = await Promise.all([
-      payload.find({ collection: "courses", limit: 1000 }),
-      payload.find({ collection: "products", limit: 1000 }),
+      payload.find({
+        collection: "courses",
+        limit: 1000,
+        depth: 0,
+        pagination: false,
+        select: { slug: true, updatedAt: true },
+      }),
+      payload.find({
+        collection: "products",
+        limit: 1000,
+        depth: 0,
+        pagination: false,
+        select: { id: true, updatedAt: true },
+      }),
       payload.find({
         collection: "posts",
         where: { status: { equals: "published" } },
         limit: 1000,
+        depth: 0,
+        pagination: false,
+        select: { slug: true, updatedAt: true, publishedAt: true },
       }),
     ]);
 

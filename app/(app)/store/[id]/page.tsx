@@ -4,18 +4,28 @@ import { getProduct, getProducts, getCategories } from "@/lib/data";
 import Breadcrumb from "@/components/Breadcrumb";
 import ProductActions from "./ProductActions";
 import type { Metadata } from "next";
-import { getPayloadClient } from "@/lib/payload";
 import { getSeoSite, socialTags } from "@/lib/seo";
 
-export const revalidate = 60;
+export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  try {
+    const products = await getProducts();
+    return products
+      .filter((product) => Boolean(product.id))
+      .map((product) => ({ id: String(product.id) }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const product = await getProduct(id);
   if (!product) return { title: "محصول پیدا نشد" };
-  const payload = await getPayloadClient();
-  const doc = await payload.findByID({ collection: "products", id, depth: 1 });
-  const meta = (doc as unknown as { meta?: { title?: string; description?: string; image?: { url?: string } | string } }).meta;
+  const meta = product.meta as { title?: string | null; description?: string | null; image?: { url?: string } | string | null } | null | undefined;
   const title = meta?.title?.trim() || product.name;
   const description = meta?.description?.trim() || product.description?.trim() || `مشاهده و خرید ${product.name} از فروشگاه پازل.`;
   return {
@@ -135,7 +145,14 @@ export default async function ProductPage({
               )}
 
               {/* اکشن‌ها */}
-              <ProductActions product={product} />
+              <ProductActions
+                product={{
+                  id: product.id,
+                  name: product.name,
+                  price: product.price,
+                  image_url: product.image_url,
+                }}
+              />
             </div>
 
             {/* عکس — چپ */}

@@ -1,6 +1,4 @@
-"use client";
-
-import { cloneElement, isValidElement, useMemo, type ReactElement, type ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { RichText, type JSXConvertersFunction } from "@payloadcms/richtext-lexical/react";
 import BlogCover from "./BlogCover";
@@ -251,15 +249,9 @@ export default function PostBody({
   slotBeforeH2Index?: number;
   currentSlug?: string;
 }) {
-  const plan = useMemo(() => planArticleHeadings(content), [content]);
-  const converters = useMemo(
-    () => headingConverters(plan, hideInlineToc, currentSlug),
-    [plan, hideInlineToc, currentSlug],
-  );
-  const split = useMemo(
-    () => (middleSlot ? splitLexicalAtVisibleH2(content, plan, slotBeforeH2Index) : null),
-    [content, plan, middleSlot, slotBeforeH2Index],
-  );
+  const plan = planArticleHeadings(content);
+  const converters = headingConverters(plan, hideInlineToc, currentSlug);
+  const split = middleSlot ? splitLexicalAtVisibleH2(content, plan, slotBeforeH2Index) : null;
 
   if (!split) {
     return <RichText converters={converters} data={content} />;

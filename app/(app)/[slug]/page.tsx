@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getPayloadClient } from "@/lib/payload";
@@ -20,18 +21,52 @@ import { absoluteUrl, faqPageJsonLd, getSeoSite, jsonLdScript, socialTags } from
 import { extractArticleFaq, planArticleHeadings } from "@/lib/article-headings";
 import type { Metadata } from "next";
 
-export const revalidate = 60;
+export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = 3600;
 
-const getPublishedPost = cache(async (slug: string) => {
-  const payload = await getPayloadClient();
-  const posts = await payload.find({
-    collection: "posts",
-    where: { slug: { equals: slug }, status: { equals: "published" } },
-    limit: 1,
-    depth: 2,
-  });
-  return posts.docs[0] ?? null;
-});
+export async function generateStaticParams() {
+  try {
+    const payload = await getPayloadClient();
+    const posts = await payload.find({
+      collection: "posts",
+      where: { status: { equals: "published" } },
+      limit: 1000,
+      depth: 0,
+      pagination: false,
+      select: { slug: true },
+    });
+    return posts.docs
+      .map((post) => post.slug)
+      .filter((slug): slug is string => typeof slug === "string" && slug.length > 0)
+      .map((slug) => ({ slug }));
+  } catch {
+    return [];
+  }
+}
+
+const loadPublishedPost = unstable_cache(
+  async (slug: string) => {
+    const payload = await getPayloadClient();
+    const posts = await payload.find({
+      collection: "posts",
+      where: { slug: { equals: slug }, status: { equals: "published" } },
+      limit: 1,
+      depth: 2,
+    });
+    const post = posts.docs[0] ?? null;
+    if (!post) return null;
+    const content = await hydrateLexicalMedia(payload, post.content);
+    return {
+      ...post,
+      content,
+    };
+  },
+  ["published-post-v1"],
+  { revalidate: 3600, tags: ["payload", "blog"] },
+);
+
+const getPublishedPost = cache(async (slug: string) => loadPublishedPost(slug));
 
 function coverSlides(post: NonNullable<Awaited<ReturnType<typeof getPublishedPost>>>): Slide[] {
   const cover = toSlide(asMedia(post.coverImage));
@@ -93,8 +128,7 @@ export default async function BlogPostPage({
   const { slug } = await params;
   const post = await getPublishedPost(slug);
   if (!post) notFound();
-  const payload = await getPayloadClient();
-  const content = await hydrateLexicalMedia(payload, post.content);
+  const content = post.content;
   const slides = coverSlides(post);
   const minutes = readingMinutes(content);
   const audio = asMedia(post.audio);
