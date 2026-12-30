@@ -7,19 +7,23 @@ type ArticleVideoEmbedProps = {
   videoId: string;
   title: string;
   kicker?: string;
+  videoSrc?: string;
 };
 
 /**
- * Minimal Neo-Brutalist inline YouTube player with click-to-play thumbnail facade.
+ * Minimal Neo-Brutalist inline video player with click-to-play thumbnail facade.
+ * Uses standard youtube.com/embed so existing browser sessions avoid nocookie bot-walls,
+ * and supports a direct self-hosted videoSrc when provided.
  */
 export default function ArticleVideoEmbed({
   videoId,
   title,
   kicker = "ویدیوی مرتبط با مصاحبه APM",
+  videoSrc,
 }: ArticleVideoEmbedProps) {
   const [playing, setPlaying] = useState(false);
   const watchUrl = `https://youtu.be/${encodeURIComponent(videoId)}`;
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+  const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&playsinline=1`;
   const posterUrl = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/maxresdefault.jpg`;
 
   return (
@@ -53,14 +57,26 @@ export default function ArticleVideoEmbed({
         {/* کادر ۱۶:۹ پخش درون صفحه */}
         <div className="relative aspect-video w-full overflow-hidden bg-black">
           {playing ? (
-            <iframe
-              src={embedUrl}
-              title={title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-              className="absolute inset-0 h-full w-full border-0"
-            />
+            videoSrc ? (
+              <video
+                src={videoSrc}
+                poster={posterUrl}
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                className="absolute inset-0 h-full w-full bg-black object-contain"
+              />
+            ) : (
+              <iframe
+                src={embedUrl}
+                title={title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full border-0"
+              />
+            )
           ) : (
             <button
               type="button"
