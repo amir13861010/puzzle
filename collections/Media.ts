@@ -30,10 +30,10 @@ export const Media: CollectionConfig = {
     adminThumbnail: "thumbnail",
     focalPoint: false,
     crop: false,
-    // Replacing a file keeps the same address. A year-long cache would keep
-    // showing the previous bytes, including a broken empty upload.
+    // ReplaceMediaButton writes unique timestamped filenames on replace, so edge CDN
+    // caching avoids repeated Serverless + Blob roundtrips while keeping replacements fresh.
     modifyResponseHeaders: ({ headers }) => {
-      headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+      headers.set("Cache-Control", "public, max-age=3600, s-maxage=2592000, stale-while-revalidate=86400");
       return headers;
     },
     imageSizes: [
