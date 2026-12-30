@@ -9,6 +9,7 @@ import BlogCover from "@/components/blog/BlogCover";
 import PostBody from "@/components/blog/PostBody";
 import ArticleAudio from "@/components/blog/ArticleAudio";
 import ArticleToc from "@/components/blog/ArticleToc";
+import ArticleVideoEmbed from "@/components/blog/ArticleVideoEmbed";
 import Breadcrumb from "@/components/Breadcrumb";
 import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
 import { asMedia, isAudioFile, mediaUrl } from "@/lib/media";
@@ -269,7 +270,18 @@ export default async function BlogPostPage({
                   className="payload-richtext text-base md:text-lg leading-[2.3] text-neutral-800 space-y-8 font-light"
                   style={{ fontFamily: "var(--font-doran)" }}
                 >
-                  <PostBody content={content} hideInlineToc={showToc} />
+                  <PostBody
+                    content={content}
+                    hideInlineToc={showToc}
+                    middleSlot={
+                      slug === "apm-interview-questions" ? (
+                        <ArticleVideoEmbed
+                          videoId="Afmxp04HMA8"
+                          title="موفقیت در مصاحبه APM"
+                        />
+                      ) : undefined
+                    }
+                  />
                 </div>
               )}
 
