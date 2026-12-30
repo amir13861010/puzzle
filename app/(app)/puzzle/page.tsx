@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/puzzle" },
 };
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default function PuzzleCoursesPage() {
   return <CoursesCatalog type="puzzle" />;

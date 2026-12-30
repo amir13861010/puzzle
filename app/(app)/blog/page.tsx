@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 type PostCard = {
   id: string;
@@ -31,6 +31,14 @@ export default async function BlogIndexPage() {
     sort: "-publishedAt",
     limit: 100,
     depth: 1,
+    pagination: false,
+    select: {
+      title: true,
+      slug: true,
+      excerpt: true,
+      publishedAt: true,
+      coverImage: true,
+    },
   });
   const posts = result.docs as unknown as PostCard[];
 

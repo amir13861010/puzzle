@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/club" },
 };
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 function ClubIntro() {
   return (

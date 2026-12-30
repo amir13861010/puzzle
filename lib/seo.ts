@@ -44,7 +44,7 @@ export async function getSeoSite(): Promise<SeoSite> {
         return payload.findGlobal({ slug: "seo-settings" as never });
       },
       ["seo-settings"],
-      { revalidate: 300, tags: ["payload"] },
+      { revalidate: 3600, tags: ["payload"] },
     )();
     const settings = global as unknown as Record<string, unknown>;
     const twitterHandle = typeof settings.twitterHandle === "string" ? settings.twitterHandle.trim() : "";

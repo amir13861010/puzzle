@@ -71,7 +71,7 @@ export async function generateMetadata(): Promise<Metadata> {
         return payload.findGlobal({ slug: "seo-settings" as never });
       },
       ["seo-settings"],
-      { revalidate: 300, tags: ["payload"] },
+      { revalidate: 3600, tags: ["payload"] },
     )();
     settings = { ...defaults, ...(global as unknown as Record<string, unknown>) } as typeof settings;
   } catch (error) {

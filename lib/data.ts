@@ -12,7 +12,7 @@ const cachePayloadQuery = <T extends CacheableQuery>(
   query: T,
 ): T =>
   unstable_cache(query, ["payload", key], {
-    revalidate: 60,
+    revalidate: 3600,
     tags: ["payload", `payload-${key}`],
   }) as unknown as T;
 
@@ -36,6 +36,11 @@ export type Product = {
   description: string | null;
   category: string | null;
   image_url: string | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: unknown;
+  } | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -60,6 +65,11 @@ export type Course = {
   tag: string | null;
   description: string | null;
   full_description: string | SerializedEditorState | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: unknown;
+  } | null;
   sort_order: number;
   createdAt: string;
   updatedAt: string;

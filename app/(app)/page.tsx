@@ -25,7 +25,7 @@ import FAQ from "@/components/sections/FAQ";
 import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
 import { getSeoSite, jsonLdScript, webSiteJsonLd } from "@/lib/seo";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function Home() {
   const [
