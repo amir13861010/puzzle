@@ -1,6 +1,7 @@
 "use client";
 
 import { cloneElement, isValidElement, useMemo, type ReactElement, type ReactNode } from "react";
+import Link from "next/link";
 import { RichText, type JSXConvertersFunction } from "@payloadcms/richtext-lexical/react";
 import BlogCover from "./BlogCover";
 import { asMedia, mediaUrl } from "@/lib/media";
@@ -28,7 +29,61 @@ type UploadNode = {
   value?: unknown;
 };
 
-function InlineUpload({ node }: { node: UploadNode }) {
+function bannerHrefForMedia(
+  url: string,
+  alt?: string | null,
+  filename?: string | null,
+  currentSlug?: string,
+): string | null {
+  const isApmBanner =
+    /(?:^|\/)APM(?:-\d+x\d+)?\.webp$/i.test(url) ||
+    /^APM\./i.test(filename || "") ||
+    Boolean(alt?.includes("وظایف دستیار مدیر محصول"));
+  if (isApmBanner && currentSlug !== "APM") return "/APM";
+  return null;
+}
+
+function MediaFigureImage({
+  url,
+  alt,
+  width,
+  height,
+  filename,
+  currentSlug,
+}: {
+  url: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  filename?: string | null;
+  currentSlug?: string;
+}) {
+  const targetHref = bannerHrefForMedia(url, alt, filename, currentSlug);
+  const imgClass = targetHref
+    ? "w-full h-auto border-2 border-black shadow-[6px_6px_0px_#000] transition-all duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[8px_8px_0px_#000]"
+    : "w-full h-auto border-2 border-black shadow-[6px_6px_0px_#000]";
+  const img = (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={url}
+      alt={alt}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      className={imgClass}
+    />
+  );
+
+  if (!targetHref) return img;
+  return (
+    <Link href={targetHref} aria-label={alt || "مطالعه مقاله"} className="group block cursor-pointer">
+      {img}
+    </Link>
+  );
+}
+
+function InlineUpload({ node, currentSlug }: { node: UploadNode; currentSlug?: string }) {
   const media = asMedia(node.value);
   const url = mediaUrl(media);
   if (!url || !media) return null;
@@ -41,15 +96,13 @@ function InlineUpload({ node }: { node: UploadNode }) {
   }
   return (
     <figure className="my-8">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={url}
+      <MediaFigureImage
+        url={url}
         alt={node.fields?.alt || media.alt || ""}
         width={media.width || undefined}
         height={media.height || undefined}
-        loading="lazy"
-        decoding="async"
-        className="w-full h-auto border-2 border-black shadow-[6px_6px_0px_#000]"
+        filename={media.filename}
+        currentSlug={currentSlug}
       />
     </figure>
   );
@@ -57,7 +110,11 @@ function InlineUpload({ node }: { node: UploadNode }) {
 
 const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 
-function headingConverters(plan: ArticleHeadingPlan, hideInlineToc: boolean): JSXConvertersFunction {
+function headingConverters(
+  plan: ArticleHeadingPlan,
+  hideInlineToc: boolean,
+  currentSlug?: string,
+): JSXConvertersFunction {
   return ({ defaultConverters }) => ({
     ...defaultConverters,
     heading: ({ node, nodesToJSX }) => {
@@ -90,7 +147,7 @@ function headingConverters(plan: ArticleHeadingPlan, hideInlineToc: boolean): JS
       const item = rendered as ReactElement<{ children?: ReactNode }>;
       return cloneElement(item, undefined, <a href={href}>{item.props.children}</a>);
     },
-    upload: ({ node }: { node: UploadNode }) => <InlineUpload node={node} />,
+    upload: ({ node }: { node: UploadNode }) => <InlineUpload node={node} currentSlug={currentSlug} />,
     blocks: {
       figure: ({ node }: { node: { fields: BlockFields } }) => {
         const fields = node.fields;
@@ -100,15 +157,13 @@ function headingConverters(plan: ArticleHeadingPlan, hideInlineToc: boolean): JS
         const narrow = fields.width === "medium";
         return (
           <figure className={`my-8 ${narrow ? "max-w-md mx-auto" : ""}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={url}
+            <MediaFigureImage
+              url={url}
               alt={media.alt || fields.caption || ""}
               width={media.width || 1200}
               height={media.height || 800}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-auto border-2 border-black shadow-[6px_6px_0px_#000]"
+              filename={media.filename}
+              currentSlug={currentSlug}
             />
             {fields.caption && (
               <figcaption className="mt-3 font-mono text-xs font-bold text-neutral-600">
@@ -149,9 +204,10 @@ function headingConverters(plan: ArticleHeadingPlan, hideInlineToc: boolean): JS
 
 type RichTextData = Parameters<typeof RichText>[0]["data"];
 
-function splitLexicalMidpoint(
+function splitLexicalAtVisibleH2(
   content: RichTextData,
   plan: ArticleHeadingPlan,
+  visibleH2Index?: number,
 ): [RichTextData, RichTextData] | null {
   const children = content?.root?.children;
   if (!Array.isArray(children) || children.length < 2) return null;
@@ -164,10 +220,15 @@ function splitLexicalMidpoint(
     }
   }
 
-  const splitIndex =
-    visibleH2Indices.length >= 2
-      ? visibleH2Indices[Math.floor(visibleH2Indices.length / 2)]
-      : Math.floor(children.length / 2);
+  let splitIndex: number;
+  if (typeof visibleH2Index === "number" && visibleH2Indices.length > visibleH2Index) {
+    splitIndex = visibleH2Indices[visibleH2Index];
+  } else {
+    splitIndex =
+      visibleH2Indices.length >= 2
+        ? visibleH2Indices[Math.floor(visibleH2Indices.length / 2)]
+        : Math.floor(children.length / 2);
+  }
 
   if (splitIndex <= 0 || splitIndex >= children.length) return null;
 
@@ -181,19 +242,23 @@ export default function PostBody({
   content,
   hideInlineToc = false,
   middleSlot,
+  slotBeforeH2Index,
+  currentSlug,
 }: {
   content: RichTextData;
   hideInlineToc?: boolean;
   middleSlot?: ReactNode;
+  slotBeforeH2Index?: number;
+  currentSlug?: string;
 }) {
   const plan = useMemo(() => planArticleHeadings(content), [content]);
   const converters = useMemo(
-    () => headingConverters(plan, hideInlineToc),
-    [plan, hideInlineToc],
+    () => headingConverters(plan, hideInlineToc, currentSlug),
+    [plan, hideInlineToc, currentSlug],
   );
   const split = useMemo(
-    () => (middleSlot ? splitLexicalMidpoint(content, plan) : null),
-    [content, plan, middleSlot],
+    () => (middleSlot ? splitLexicalAtVisibleH2(content, plan, slotBeforeH2Index) : null),
+    [content, plan, middleSlot, slotBeforeH2Index],
   );
 
   if (!split) {

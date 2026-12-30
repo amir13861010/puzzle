@@ -9,6 +9,7 @@ import BlogCover from "@/components/blog/BlogCover";
 import PostBody from "@/components/blog/PostBody";
 import ArticleAudio from "@/components/blog/ArticleAudio";
 import ArticleToc from "@/components/blog/ArticleToc";
+import ArticlePromoBanner from "@/components/blog/ArticlePromoBanner";
 import ArticleVideoEmbed from "@/components/blog/ArticleVideoEmbed";
 import Breadcrumb from "@/components/Breadcrumb";
 import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
@@ -273,11 +274,18 @@ export default async function BlogPostPage({
                   <PostBody
                     content={content}
                     hideInlineToc={showToc}
+                    currentSlug={slug}
+                    slotBeforeH2Index={0}
                     middleSlot={
                       slug === "apm-interview-questions" ? (
                         <ArticleVideoEmbed
                           videoId="Afmxp04HMA8"
                           title="موفقیت در مصاحبه APM"
+                        />
+                      ) : slug === "APM" ? (
+                        <ArticlePromoBanner
+                          href="/apm-interview-questions"
+                          title="مصاحبه دستیار مدیر محصول"
                         />
                       ) : undefined
                     }
