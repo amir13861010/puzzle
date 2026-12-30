@@ -9,22 +9,34 @@ import CourseCustomSections, {
 import CourseActions from "./CourseActions";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import type { Metadata } from "next";
-import { getPayloadClient } from "@/lib/payload";
 import { getSeoSite, socialTags } from "@/lib/seo";
 import { asMedia, mediaUrl } from "@/lib/media";
-import { canonicalCourseSlug, courseSlugCandidates } from "@/lib/courses";
+import { canonicalCourseSlug } from "@/lib/courses";
 import Breadcrumb from "@/components/Breadcrumb";
 import TelegramCommunityTicket from "@/components/TelegramCommunityTicket";
 
-export const revalidate = 60;
+export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  try {
+    const courses = await getCourses();
+    const slugs = new Set<string>();
+    for (const course of courses) {
+      if (course.slug) slugs.add(canonicalCourseSlug(course.slug));
+    }
+    return Array.from(slugs, (slug) => ({ slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const course = await getCourse(slug);
   if (!course) return { title: "دوره پیدا نشد" };
-  const payload = await getPayloadClient();
-  const result = await payload.find({ collection: "courses", where: { slug: { in: courseSlugCandidates(slug) } }, limit: 1 });
-  const meta = (result.docs[0] as unknown as { meta?: { title?: string; description?: string; image?: { url?: string } | string } } | undefined)?.meta;
+  const meta = course.meta as { title?: string | null; description?: string | null; image?: { url?: string } | string | null } | null | undefined;
   const canonicalSlug = canonicalCourseSlug(course.slug || slug);
   const title = meta?.title?.trim() || course.title_fa;
   const description = meta?.description?.trim() || course.description?.trim() || `اطلاعات و ثبت‌نام دورهٔ ${course.title_fa} در پازل.`;
@@ -158,7 +170,15 @@ export default async function CoursePage({
                 </p>
               )}
 
-              <CourseActions course={course} />
+              <CourseActions
+                course={{
+                  id: course.id,
+                  slug: canonicalSlug,
+                  title_fa: course.title_fa,
+                  price: course.price,
+                  image: course.image,
+                }}
+              />
             </div>
 
             {/* عکس — چپ */}

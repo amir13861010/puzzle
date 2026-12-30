@@ -1,8 +1,12 @@
 import type { GlobalConfig } from "payload";
+import { revalidateGlobalSeo } from "../collections/hooks/revalidateContent";
 
 export const SEOSettings: GlobalConfig = {
   slug: "seo-settings",
   label: "تنظیمات سئو",
+  hooks: {
+    afterChange: [revalidateGlobalSeo],
+  },
   admin: {
     group: "تنظیمات سایت",
     description: "متادیتا و تنظیمات پیش‌فرض نمایش سایت در موتورهای جست‌وجو و شبکه‌های اجتماعی.",
