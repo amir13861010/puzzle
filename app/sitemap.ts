@@ -36,6 +36,36 @@ const staticPages: MetadataRoute.Sitemap = [
     priority: 0.8,
   },
   {
+    url: `${SITE_URL}/templates`,
+    changeFrequency: "weekly",
+    priority: 0.85,
+  },
+  {
+    url: `${SITE_URL}/templates/prd`,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/templates/okr`,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/templates/roadmap`,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/tools/cac-ltv`,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/tools/rice`,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
     url: `${SITE_URL}/coaching`,
     changeFrequency: "monthly",
     priority: 0.6,
