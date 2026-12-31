@@ -61,7 +61,7 @@ export default async function Home() {
   const renderedCourseIds = new Set<string>();
 
   return (
-    <main className="bg-[#f5f5f5] text-black overflow-x-hidden selection:bg-[#c8ff00] selection:text-black font-sans relative">
+    <main className="bg-[#f5f5f5] text-black overflow-x-clip selection:bg-[#c8ff00] selection:text-black font-sans relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
