@@ -68,17 +68,18 @@ export default function CoachesSection({ coaches }: { coaches: Coach[] }) {
 
         {/* اسلایدر */}
         <div className="relative">
-          {/* اسلایدها */}
-          <div className="relative overflow-hidden">
+          {/* اسلایدها با ارتفاع قفل‌شده در گرید تا هنگام تعویض خودکار صفحه نپرد */}
+          <div className="grid grid-cols-1 overflow-hidden">
             {coaches.map((coach, i) => {
               const isActive = i === activeIndex;
               return (
                 <div
                   key={coach.id}
-                  className={`transition-all duration-700 ease-out ${
+                  aria-hidden={!isActive}
+                  className={`col-start-1 row-start-1 self-start transition-all duration-700 ease-out ${
                     isActive
-                      ? "relative opacity-100 translate-x-0"
-                      : "absolute inset-0 opacity-0 translate-x-8 pointer-events-none"
+                      ? "opacity-100 translate-x-0 z-10"
+                      : "opacity-0 translate-x-8 pointer-events-none invisible"
                   }`}
                 >
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-center">

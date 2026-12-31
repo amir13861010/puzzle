@@ -79,18 +79,19 @@ export default function TestimonialsSection({
           </span>
         </div>
 
-        {/* اسلایدر */}
+        {/* اسلایدر با ارتفاع قفل‌شده در گرید تا هنگام تعویض خودکار اسکرول نپرد */}
         <div className="relative">
-          <div className="relative overflow-hidden">
+          <div className="grid grid-cols-1 overflow-hidden">
             {testimonials.map((t, i) => {
               const isActive = i === activeIndex;
               return (
                 <div
                   key={t.id}
-                  className={`transition-all duration-700 ease-out ${
+                  aria-hidden={!isActive}
+                  className={`col-start-1 row-start-1 self-start transition-all duration-700 ease-out ${
                     isActive
-                      ? "relative opacity-100 translate-x-0"
-                      : "absolute inset-0 opacity-0 translate-x-8 pointer-events-none"
+                      ? "opacity-100 translate-x-0 z-10"
+                      : "opacity-0 translate-x-8 pointer-events-none invisible"
                   }`}
                 >
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-center">
