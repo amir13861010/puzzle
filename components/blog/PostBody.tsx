@@ -41,6 +41,51 @@ function bannerHrefForMedia(
   return null;
 }
 
+function collectLinkedUploadNodes(content: unknown): WeakSet<object> {
+  const linked = new WeakSet<object>();
+  const walk = (node: unknown, insideLink: boolean) => {
+    if (!node || typeof node !== "object") return;
+    const rec = node as { type?: string; children?: unknown[] };
+    const nextInsideLink = insideLink || rec.type === "link" || rec.type === "autolink";
+    if (rec.type === "upload" && insideLink) {
+      linked.add(rec);
+    }
+    if (Array.isArray(rec.children)) {
+      for (const child of rec.children) walk(child, nextInsideLink);
+    }
+  };
+  walk((content as { root?: unknown } | null)?.root, false);
+  return linked;
+}
+
+function isBlankTextNode(node: unknown): boolean {
+  if (!node || typeof node !== "object") return false;
+  const rec = node as { type?: string; text?: string };
+  return rec.type === "text" && !(rec.text ?? "").trim();
+}
+
+function isSingleLinkedImageUploadLink(node: unknown): boolean {
+  if (!node || typeof node !== "object") return false;
+  const rec = node as { type?: string; children?: unknown[] };
+  if ((rec.type !== "link" && rec.type !== "autolink") || !Array.isArray(rec.children)) {
+    return false;
+  }
+  const meaningful = rec.children.filter((child) => !isBlankTextNode(child));
+  if (meaningful.length !== 1) return false;
+  const only = meaningful[0] as UploadNode & { type?: string };
+  if (only?.type !== "upload") return false;
+  const media = asMedia(only.value);
+  return Boolean(media && mediaUrl(media) && (!media.mimeType || media.mimeType.startsWith("image/")));
+}
+
+function isSingleLinkedUploadParagraph(node: unknown): boolean {
+  if (!node || typeof node !== "object") return false;
+  const rec = node as { type?: string; children?: unknown[] };
+  if (rec.type !== "paragraph" || !Array.isArray(rec.children)) return false;
+  const meaningful = rec.children.filter((child) => !isBlankTextNode(child));
+  return meaningful.length === 1 && isSingleLinkedImageUploadLink(meaningful[0]);
+}
+
 function MediaFigureImage({
   url,
   alt,
@@ -48,6 +93,7 @@ function MediaFigureImage({
   height,
   filename,
   currentSlug,
+  wrappedInLink = false,
 }: {
   url: string;
   alt: string;
@@ -55,11 +101,13 @@ function MediaFigureImage({
   height?: number;
   filename?: string | null;
   currentSlug?: string;
+  wrappedInLink?: boolean;
 }) {
-  const targetHref = bannerHrefForMedia(url, alt, filename, currentSlug);
-  const imgClass = targetHref
-    ? "w-full h-auto border-2 border-black shadow-[6px_6px_0px_#000] transition-all duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[8px_8px_0px_#000]"
-    : "w-full h-auto border-2 border-black shadow-[6px_6px_0px_#000]";
+  const targetHref = wrappedInLink ? null : bannerHrefForMedia(url, alt, filename, currentSlug);
+  const imgClass =
+    targetHref || wrappedInLink
+      ? "w-full h-auto border-2 border-black shadow-[6px_6px_0px_#000] transition-all duration-200 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[8px_8px_0px_#000]"
+      : "w-full h-auto border-2 border-black shadow-[6px_6px_0px_#000]";
   const img = (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
@@ -81,29 +129,39 @@ function MediaFigureImage({
   );
 }
 
-function InlineUpload({ node, currentSlug }: { node: UploadNode; currentSlug?: string }) {
+function InlineUpload({
+  node,
+  currentSlug,
+  wrappedInLink = false,
+}: {
+  node: UploadNode;
+  currentSlug?: string;
+  wrappedInLink?: boolean;
+}) {
   const media = asMedia(node.value);
   const url = mediaUrl(media);
   if (!url || !media) return null;
   if (media.mimeType && !media.mimeType.startsWith("image/")) {
+    if (wrappedInLink) return <span>{media.filename || media.alt || "فایل"}</span>;
     return (
       <a href={url} rel="noopener noreferrer">
         {media.filename || media.alt || "فایل"}
       </a>
     );
   }
-  return (
-    <figure className="my-8">
-      <MediaFigureImage
-        url={url}
-        alt={node.fields?.alt || media.alt || ""}
-        width={media.width || undefined}
-        height={media.height || undefined}
-        filename={media.filename}
-        currentSlug={currentSlug}
-      />
-    </figure>
+  const img = (
+    <MediaFigureImage
+      url={url}
+      alt={node.fields?.alt || media.alt || ""}
+      width={media.width || undefined}
+      height={media.height || undefined}
+      filename={media.filename}
+      currentSlug={currentSlug}
+      wrappedInLink={wrappedInLink}
+    />
   );
+  if (wrappedInLink) return img;
+  return <figure className="my-8">{img}</figure>;
 }
 
 const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
@@ -111,10 +169,41 @@ const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 function headingConverters(
   plan: ArticleHeadingPlan,
   hideInlineToc: boolean,
+  linkedUploads: WeakSet<object>,
   currentSlug?: string,
 ): JSXConvertersFunction {
-  return ({ defaultConverters }) => ({
+  return ({ defaultConverters }) => {
+    const enhanceLink = (
+      defaultLink: typeof defaultConverters.link,
+    ): typeof defaultConverters.link => (args) => {
+      const rendered = typeof defaultLink === "function" ? defaultLink(args) : defaultLink;
+      if (!isValidElement(rendered) || !isSingleLinkedImageUploadLink(args.node)) {
+        return rendered ?? null;
+      }
+      const linkEl = rendered as ReactElement<{ className?: string }>;
+      return cloneElement(linkEl, {
+        className: linkEl.props.className
+          ? `${linkEl.props.className} group block cursor-pointer`
+          : "group block cursor-pointer",
+      });
+    };
+
+    return {
     ...defaultConverters,
+    paragraph: (args) => {
+      if (isSingleLinkedUploadParagraph(args.node)) {
+        return (
+          <figure className="my-8">
+            {args.nodesToJSX({ nodes: args.node.children })}
+          </figure>
+        );
+      }
+      const defaultParagraph = defaultConverters.paragraph;
+      if (typeof defaultParagraph === "function") return defaultParagraph(args);
+      return defaultParagraph ?? null;
+    },
+    link: enhanceLink(defaultConverters.link),
+    autolink: enhanceLink(defaultConverters.autolink as typeof defaultConverters.link) as typeof defaultConverters.autolink,
     heading: ({ node, nodesToJSX }) => {
       if (hideInlineToc && plan.hiddenTocNodes.has(node)) return null;
       const children = nodesToJSX({ nodes: node.children });
@@ -133,19 +222,25 @@ function headingConverters(
     },
     list: (args) => {
       if (hideInlineToc && plan.hiddenTocNodes.has(args.node)) return null;
-      const defaultList = defaultConverters.list;
+      const defaultList = defaultConvers.list;
       if (typeof defaultList === "function") return defaultList(args);
       return defaultList ?? null;
     },
     listitem: (args) => {
-      const defaultListItem = defaultConverters.listitem;
+      const defaultListItem = defaultConvers.listitem;
       const rendered = typeof defaultListItem === "function" ? defaultListItem(args) : defaultListItem;
       const href = plan.tocHrefs.get(args.node);
       if (!href || !isValidElement(rendered)) return rendered;
       const item = rendered as ReactElement<{ children?: ReactNode }>;
       return cloneElement(item, undefined, <a href={href}>{item.props.children}</a>);
     },
-    upload: ({ node }: { node: UploadNode }) => <InlineUpload node={node} currentSlug={currentSlug} />,
+    upload: ({ node }: { node: UploadNode }) => (
+      <InlineUpload
+        node={node}
+        currentSlug={currentSlug}
+        wrappedInLink={linkedUploads.has(node)}
+      />
+    ),
     blocks: {
       figure: ({ node }: { node: { fields: BlockFields } }) => {
         const fields = node.fields;
@@ -197,7 +292,8 @@ function headingConverters(
         );
       },
     },
-  });
+  };
+  };
 }
 
 type RichTextData = Parameters<typeof RichText>[0]["data"];
@@ -250,7 +346,8 @@ export default function PostBody({
   currentSlug?: string;
 }) {
   const plan = planArticleHeadings(content);
-  const converters = headingConverters(plan, hideInlineToc, currentSlug);
+  const linkedUploads = collectLinkedUploadNodes(content);
+  const converters = headingConverters(plan, hideInlineToc, linkedUploads, currentSlug);
   const split = middleSlot ? splitLexicalAtVisibleH2(content, plan, slotBeforeH2Index) : null;
 
   if (!split) {
