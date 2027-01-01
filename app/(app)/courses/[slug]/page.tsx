@@ -73,13 +73,18 @@ export default async function CoursePage({
   const [allCourses, site] = await Promise.all([getCourses(), getSeoSite()]);
   const related = allCourses.filter((c) => c.slug !== course.slug).slice(0, 3);
   const canonicalSlug = canonicalCourseSlug(course.slug || slug);
+  const isBootcamp = canonicalSlug.toLowerCase() === "bootcamp";
+  const displayFullDescription =
+    isBootcamp && typeof course.full_description === "string"
+      ? course.full_description.replaceAll("قیط\u200cشناسی", "قیف\u200cشناسی")
+      : course.full_description;
   const customSections = course.custom_sections ?? [];
   const inlineSections = customSections.filter((section) => !isBottomBannerSection(section));
   const configuredBottomBanners = customSections.filter(isBottomBannerSection);
   const bottomBannerSections =
     configuredBottomBanners.length > 0
       ? configuredBottomBanners
-      : canonicalSlug.toLowerCase() === "bootcamp"
+      : isBootcamp
         ? [DEFAULT_APM_BANNER_SECTION]
         : [];
 
@@ -312,7 +317,7 @@ export default async function CoursePage({
       )}
 
       {/* توضیحات کامل */}
-      {course.full_description && (
+      {displayFullDescription && (
         <section className="py-16 md:py-24 border-b border-black/10">
           <div className="max-w-[1400px] mx-auto px-6 md:px-12">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16">
@@ -329,12 +334,89 @@ export default async function CoursePage({
                   className="text-neutral-700 prose prose-neutral max-w-none prose-p:leading-[2.1] prose-a:text-blue-700 prose-a:underline prose-img:max-w-full prose-table:w-full prose-table:border-collapse prose-td:border prose-td:border-black/20 prose-td:p-2 prose-th:border prose-th:border-black/20 prose-th:bg-black/5 prose-th:p-2"
                   style={{ fontFamily: "var(--font-doran)", fontSize: "clamp(0.95rem, 1.1vw, 1.1rem)" }}
                 >
-                  {typeof course.full_description === "string" ? (
-                    <p className="whitespace-pre-line">{course.full_description}</p>
+                  {typeof displayFullDescription === "string" ? (
+                    <p className="whitespace-pre-line">{displayFullDescription}</p>
                   ) : (
-                    <RichText data={course.full_description} />
+                    <RichText data={displayFullDescription} />
                   )}
                 </div>
+                {isBootcamp && (
+                  <div
+                    className="mt-10 border-t border-black/10 pt-8 text-neutral-700"
+                    style={{ fontFamily: "var(--font-doran)", fontSize: "clamp(0.95rem, 1.05vw, 1.05rem)" }}
+                  >
+                    <h3 className="mb-4 text-base md:text-lg font-black text-black">
+                      منابع تکمیلی مرتبط با سرفصل‌های این دوره
+                    </h3>
+                    <ul className="space-y-3 leading-[2]">
+                      <li>
+                        <strong className="font-bold text-black">مبانی و نقش‌های محصول (ماژول ۱ و ۲):</strong>{" "}
+                        آشنایی با اینکه{" "}
+                        <Link
+                          href="/product"
+                          className="text-black underline decoration-black/40 underline-offset-4 transition-colors hover:decoration-black"
+                        >
+                          مدیر محصول کیست
+                        </Link>{" "}
+                        و بررسی دقیق{" "}
+                        <Link
+                          href="/APM"
+                          className="text-black underline decoration-black/40 underline-offset-4 transition-colors hover:decoration-black"
+                        >
+                          وظایف دستیار مدیر محصول (APM)
+                        </Link>
+                        .
+                      </li>
+                      <li>
+                        <strong className="font-bold text-black">استراتژی، مدل کسب‌وکار و رشد (ماژول ۴ و ۱۰):</strong>{" "}
+                        تمرین عملی منطق سودآوری و طراحی مدل درآمدی در{" "}
+                        <Link
+                          href="/courses/business"
+                          className="text-black underline decoration-black/40 underline-offset-4 transition-colors hover:decoration-black"
+                        >
+                          دوره بیزینس و مدل درآمدی
+                        </Link>{" "}
+                        (رایگان).
+                      </li>
+                      <li>
+                        <strong className="font-bold text-black">هوش مصنوعی و عامل‌های AI (ماژول ۱۲):</strong>{" "}
+                        درک فنی{" "}
+                        <Link
+                          href="/MCP"
+                          className="text-black underline decoration-black/40 underline-offset-4 transition-colors hover:decoration-black"
+                        >
+                          استاندارد MCP
+                        </Link>
+                        ، راهنمای عملی{" "}
+                        <Link
+                          href="/openbot"
+                          className="text-black underline decoration-black/40 underline-offset-4 transition-colors hover:decoration-black"
+                        >
+                          انتخاب و کار با ایجنت‌های هوش مصنوعی
+                        </Link>{" "}
+                        و مطالعه تحلیلی درباره{" "}
+                        <Link
+                          href="/86"
+                          className="text-black underline decoration-black/40 underline-offset-4 transition-colors hover:decoration-black"
+                        >
+                          تله ۸۶ درصدی هوش مصنوعی
+                        </Link>
+                        .
+                      </li>
+                      <li>
+                        <strong className="font-bold text-black">آمادگی شغلی و خروجی دوره:</strong>{" "}
+                        مرور پرتکرارترین{" "}
+                        <Link
+                          href="/apm-interview-questions"
+                          className="text-black underline decoration-black/40 underline-offset-4 transition-colors hover:decoration-black"
+                        >
+                          سوالات مصاحبه دستیار مدیر محصول (APM)
+                        </Link>{" "}
+                        از زبان مصاحبه‌کننده.
+                      </li>
+                    </ul>
+                  </div>
+                )}
               </div>
             </div>
           </div>
