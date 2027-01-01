@@ -222,12 +222,12 @@ function headingConverters(
     },
     list: (args) => {
       if (hideInlineToc && plan.hiddenTocNodes.has(args.node)) return null;
-      const defaultList = defaultConvers.list;
+      const defaultList = defaultConverters.list;
       if (typeof defaultList === "function") return defaultList(args);
       return defaultList ?? null;
     },
     listitem: (args) => {
-      const defaultListItem = defaultConvers.listitem;
+      const defaultListItem = defaultConverters.listitem;
       const rendered = typeof defaultListItem === "function" ? defaultListItem(args) : defaultListItem;
       const href = plan.tocHrefs.get(args.node);
       if (!href || !isValidElement(rendered)) return rendered;
