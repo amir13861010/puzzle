@@ -22,9 +22,10 @@ export default function ArticleVideoEmbed({
   videoSrc,
 }: ArticleVideoEmbedProps) {
   const [playing, setPlaying] = useState(false);
+  const [useFallbackPoster, setUseFallbackPoster] = useState(false);
   const watchUrl = `https://youtu.be/${encodeURIComponent(videoId)}`;
   const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&playsinline=1`;
-  const posterUrl = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/maxresdefault.jpg`;
+  const posterUrl = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/${useFallbackPoster ? "hqdefault" : "maxresdefault"}.jpg`;
 
   return (
     <figure className="my-10 md:my-12 not-prose" dir="rtl">
@@ -90,6 +91,9 @@ export default function ArticleVideoEmbed({
                 alt={title}
                 loading="lazy"
                 decoding="async"
+                onError={() => {
+                  if (!useFallbackPoster) setUseFallbackPoster(true);
+                }}
                 className="h-full w-full object-cover opacity-85 transition-all duration-300 group-hover:scale-[1.02] group-hover:opacity-100"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent transition-opacity group-hover:via-black/15" />

@@ -325,7 +325,8 @@ export default async function BlogPostPage({
                     content={content}
                     hideInlineToc={showToc}
                     currentSlug={slug}
-                    slotBeforeH2Index={0}
+                    slotBeforeH2Index={slug === "ai-pm" ? undefined : 0}
+                    slotBeforeFaq={slug === "ai-pm"}
                     middleSlot={
                       slug === "apm-interview-questions" ? (
                         <ArticleVideoEmbed
@@ -336,6 +337,12 @@ export default async function BlogPostPage({
                         <ArticlePromoBanner
                           href="/apm-interview-questions"
                           title="مصاحبه دستیار مدیر محصول"
+                        />
+                      ) : slug === "ai-pm" ? (
+                        <ArticleVideoEmbed
+                          videoId="-Ky5PX9-cjY"
+                          title="کار AI PM یا مدیرمحصول هوش مصنوعی چیه؟ باشگاه مدیران محصول جوان"
+                          kicker="ویدیوی مرتبط با مدیر محصول هوش مصنوعی"
                         />
                       ) : undefined
                     }

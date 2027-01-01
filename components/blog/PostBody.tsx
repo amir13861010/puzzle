@@ -4,7 +4,12 @@ import { RichText, type JSXConvertersFunction } from "@payloadcms/richtext-lexic
 import BlogCover from "./BlogCover";
 import { asMedia, mediaUrl } from "@/lib/media";
 import { toSlide, type Slide } from "@/lib/lexical-media";
-import { planArticleHeadings, type ArticleHeadingPlan } from "@/lib/article-headings";
+import {
+  isArticleFaqHeading,
+  lexicalPlainText,
+  planArticleHeadings,
+  type ArticleHeadingPlan,
+} from "@/lib/article-headings";
 
 type BlockFields = {
   blockType?: string;
@@ -302,20 +307,28 @@ function splitLexicalAtVisibleH2(
   content: RichTextData,
   plan: ArticleHeadingPlan,
   visibleH2Index?: number,
+  beforeFaq?: boolean,
 ): [RichTextData, RichTextData] | null {
   const children = content?.root?.children;
   if (!Array.isArray(children) || children.length < 2) return null;
 
   const visibleH2Indices: number[] = [];
+  let faqH2Index: number | undefined;
   for (let i = 0; i < children.length; i += 1) {
     const node = children[i] as { type?: string; tag?: string };
     if (node?.type === "heading" && node?.tag === "h2" && !plan.hiddenTocNodes.has(node)) {
       visibleH2Indices.push(i);
+      if (faqH2Index === undefined && isArticleFaqHeading(lexicalPlainText(node))) {
+        faqH2Index = i;
+      }
     }
   }
 
   let splitIndex: number;
-  if (typeof visibleH2Index === "number" && visibleH2Indices.length > visibleH2Index) {
+  if (beforeFaq) {
+    if (faqH2Index === undefined) return null;
+    splitIndex = faqH2Index;
+  } else if (typeof visibleH2Index === "number" && visibleH2Indices.length > visibleH2Index) {
     splitIndex = visibleH2Indices[visibleH2Index];
   } else {
     splitIndex =
@@ -337,21 +350,30 @@ export default function PostBody({
   hideInlineToc = false,
   middleSlot,
   slotBeforeH2Index,
+  slotBeforeFaq = false,
   currentSlug,
 }: {
   content: RichTextData;
   hideInlineToc?: boolean;
   middleSlot?: ReactNode;
   slotBeforeH2Index?: number;
+  slotBeforeFaq?: boolean;
   currentSlug?: string;
 }) {
   const plan = planArticleHeadings(content);
   const linkedUploads = collectLinkedUploadNodes(content);
   const converters = headingConverters(plan, hideInlineToc, linkedUploads, currentSlug);
-  const split = middleSlot ? splitLexicalAtVisibleH2(content, plan, slotBeforeH2Index) : null;
+  const split = middleSlot
+    ? splitLexicalAtVisibleH2(content, plan, slotBeforeH2Index, slotBeforeFaq)
+    : null;
 
   if (!split) {
-    return <RichText converters={converters} data={content} />;
+    return (
+      <>
+        <RichText converters={converters} data={content} />
+        {slotBeforeFaq && middleSlot}
+      </>
+    );
   }
 
   return (
