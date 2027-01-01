@@ -305,6 +305,13 @@ export default async function BlogPostPage({
                   episodeUrl="https://castbox.fm/vi/878665421"
                   title="شاید مدیر محصول سرنوشت شما هم باشد اما هنوز نمی‌دانید!"
                 />
+              ) : slug === "ai-pm" ? (
+                <ArticlePodcastEmbed
+                  embedUrl="https://castbox.fm/app/castbox/player/id4906765/1041244295?v=8.22.11&autoplay=0"
+                  episodeUrl="https://castbox.fm/vi/1041244295"
+                  title="EP 223 - Hengameh Shams | مزیت رقابتی در بازار هوش مصنوعی | هنوز چی ارزش ساختن داره؟"
+                  durationLabel="۸۴ دقیقه · پخش درون صفحه"
+                />
               ) : (
                 audioSrc && <ArticleAudio src={audioSrc} title={post.audioTitle} />
               )}
